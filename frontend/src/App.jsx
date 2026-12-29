@@ -5,6 +5,7 @@ import HomePage from "./pages/HomePage";
 import PracticeAreasPage from "./pages/PracticeAreasPage";
 import AboutPage from "./pages/AboutPage";
 import BookConsultationPage from "./pages/BookConsultationPage";
+import TrackConsultationPage from "./pages/TrackConsultationPage";
 import PortalLoginPage from "./pages/PortalLoginPage";
 import PortalDashboardPage from "./pages/PortalDashboardPage";
 import { api } from "./api";
@@ -31,6 +32,7 @@ export default function App() {
           <Route path="/practice-areas" element={<PracticeAreasPage firmData={firmData} />} />
           <Route path="/about" element={<AboutPage firmData={firmData} />} />
           <Route path="/book" element={<BookConsultationPage firmData={firmData} session={session} />} />
+          <Route path="/track" element={<TrackConsultationPage />} />
           <Route
             path="/portal-login"
             element={<PortalLoginPage session={session} onSessionChange={setSession} />}

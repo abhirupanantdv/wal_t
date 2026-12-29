@@ -11,6 +11,9 @@ import {
   FileText,
   Plus,
   RefreshCw,
+  Mail,
+  Send,
+  AlertTriangle,
 } from "lucide-react";
 import { api } from "../api";
 
@@ -41,7 +44,16 @@ export default function PortalDashboardPage({ firmData, onSessionChange }) {
     advocate_notes: "",
   });
   const [saving, setSaving] = useState(false);
+  const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
+
+  // Email conversation modal state
+  const [threadDoc, setThreadDoc] = useState(null);
+  const [threadMsgs, setThreadMsgs] = useState([]);
+  const [loadingThread, setLoadingThread] = useState(false);
+  const [replyText, setReplyText] = useState("");
+  const [sendingReply, setSendingReply] = useState(false);
+
   const navigate = useNavigate();
 
   const loadConsultations = useCallback(async () => {
@@ -83,13 +95,15 @@ export default function PortalDashboardPage({ firmData, onSessionChange }) {
     e.preventDefault();
     if (!activeDoc) return;
     setSaving(true);
+    setNotice("");
     try {
-      await api.updateConsultationStatus({
+      const res = await api.updateConsultationStatus({
         name: activeDoc.name,
         action: modalAction,
         ...modalForm,
       });
       setActiveDoc(null);
+      setNotice(`Consultation ${res.name} updated to ${res.status}. Email status: ${res.email_delivery || "Logged"}.`);
       await loadConsultations();
     } catch (err) {
       setError(err.message || "Update failed.");
@@ -101,16 +115,49 @@ export default function PortalDashboardPage({ firmData, onSessionChange }) {
   const handleClientCancel = async (doc) => {
     if (!window.confirm(`Cancel consultation ${doc.name}?`)) return;
     try {
-      await api.updateConsultationStatus({ name: doc.name, action: "cancel" });
+      const res = await api.updateConsultationStatus({ name: doc.name, action: "cancel" });
+      setNotice(`Consultation ${doc.name} cancelled. Email status: ${res.email_delivery || "Logged"}.`);
       await loadConsultations();
     } catch (err) {
       setError(err.message || "Could not cancel consultation.");
     }
   };
 
+  const openThread = async (doc) => {
+    setThreadDoc(doc);
+    setThreadMsgs([]);
+    setReplyText("");
+    setLoadingThread(true);
+    try {
+      const res = await api.getConsultationThread(doc.name);
+      setThreadMsgs(res.thread || []);
+    } catch (err) {
+      setError(err.message || "Could not load conversation thread.");
+    } finally {
+      setLoadingThread(false);
+    }
+  };
+
+  const handleSendReply = async (e) => {
+    e.preventDefault();
+    if (!threadDoc || !replyText.trim()) return;
+    setSendingReply(true);
+    try {
+      const res = await api.replyConsultationEmail(threadDoc.name, replyText);
+      setThreadMsgs(res.thread || []);
+      setReplyText("");
+      setNotice(`Email reply recorded (${res.email_delivery}).`);
+    } catch (err) {
+      setError(err.message || "Could not send email reply.");
+    } finally {
+      setSendingReply(false);
+    }
+  };
+
   const session = data?.session;
   const consultations = data?.consultations || [];
   const advocates = data?.advocates || [];
+  const emailSetup = data?.email_setup;
   const isAdvocate = Boolean(session?.is_advocate);
 
   const counts = consultations.reduce(
@@ -123,7 +170,7 @@ export default function PortalDashboardPage({ firmData, onSessionChange }) {
   );
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#9A7426]">
@@ -134,7 +181,8 @@ export default function PortalDashboardPage({ firmData, onSessionChange }) {
             Welcome, {session?.full_name || "Portal User"}
           </h1>
           <p className="text-xs text-slate-500 mt-1">
-            Signed in as {session?.user} • Role-gated session connected to Dropper ERPNext
+            Signed in as {session?.user}
+            {session?.role_profile ? ` • Profile: ${session.role_profile}` : ""}
           </p>
         </div>
 
@@ -153,6 +201,52 @@ export default function PortalDashboardPage({ firmData, onSessionChange }) {
           </Link>
         </div>
       </div>
+
+      {isAdvocate && emailSetup && (
+        <div
+          className={`flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-xl border text-xs ${
+            emailSetup.outgoing_configured
+              ? "bg-emerald-50 border-emerald-200 text-emerald-900"
+              : "bg-amber-50 border-amber-200 text-amber-900"
+          }`}
+        >
+          <div className="flex items-center gap-2">
+            {emailSetup.outgoing_configured ? (
+              <Mail className="w-4 h-4 text-emerald-700 shrink-0" />
+            ) : (
+              <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0" />
+            )}
+            <span>
+              {emailSetup.outgoing_configured ? (
+                <>
+                  System Email active: <strong>{emailSetup.sender_email}</strong> — Accepts &amp; replies are delivered automatically via SMTP and logged on each consultation.
+                </>
+              ) : (
+                <>
+                  No outgoing ERPNext Email Account configured yet. Emails are logged in the consultation thread; configure SMTP in ERPNext to send externally.
+                </>
+              )}
+            </span>
+          </div>
+          {!emailSetup.outgoing_configured && (
+            <a
+              href="/app/email-account"
+              className="font-semibold underline text-[#0B162C] hover:text-[#9A7426]"
+            >
+              Configure Email Account →
+            </a>
+          )}
+        </div>
+      )}
+
+      {notice && (
+        <div className="flex items-center justify-between gap-2 p-3.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm">
+          <span>{notice}</span>
+          <button onClick={() => setNotice("")} className="text-xs font-semibold underline cursor-pointer">
+            Dismiss
+          </button>
+        </div>
+      )}
 
       {/* KPIs */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -275,7 +369,7 @@ export default function PortalDashboardPage({ firmData, onSessionChange }) {
                       {c.meeting_link && (
                         <div className="flex items-center gap-1.5">
                           <Video className="w-3.5 h-3.5 text-[#9A7426]" />
-                          <strong className="text-[#0B162C]">Chamber / Meeting Link:</strong> {c.meeting_link}
+                          <strong className="text-[#0B162C]">Connection / Chambers:</strong> {c.meeting_link}
                         </div>
                       )}
                       {c.client_remarks && (
@@ -297,13 +391,19 @@ export default function PortalDashboardPage({ firmData, onSessionChange }) {
 
                 {/* Actions */}
                 <div className="flex flex-wrap lg:flex-col gap-2 shrink-0">
+                  <button
+                    onClick={() => openThread(c)}
+                    className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0B162C] text-white text-xs font-semibold hover:bg-[#17284a] cursor-pointer"
+                  >
+                    <Mail className="w-3.5 h-3.5 text-[#C59B43]" /> Email Thread
+                  </button>
                   {isAdvocate ? (
                     <>
                       <button
                         onClick={() => openActionModal(c, "accept")}
                         className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-700 text-white text-xs font-semibold hover:bg-emerald-800 cursor-pointer"
                       >
-                        <CheckCircle2 className="w-3.5 h-3.5" /> Accept
+                        <CheckCircle2 className="w-3.5 h-3.5" /> Accept &amp; Email
                       </button>
                       <button
                         onClick={() => openActionModal(c, "reschedule")}
@@ -349,7 +449,7 @@ export default function PortalDashboardPage({ firmData, onSessionChange }) {
               <div>
                 <div className="text-xs font-mono text-slate-500">{activeDoc.name}</div>
                 <h2 className="text-xl font-bold text-[#0B162C] capitalize">
-                  {modalAction} Consultation
+                  {modalAction} Consultation &amp; Notify Client
                 </h2>
               </div>
               <button
@@ -405,7 +505,7 @@ export default function PortalDashboardPage({ firmData, onSessionChange }) {
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Meeting Link or Chamber Address
+                  Connection Link / Video URL / Chamber Address
                 </label>
                 <input
                   type="text"
@@ -418,7 +518,7 @@ export default function PortalDashboardPage({ firmData, onSessionChange }) {
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Remarks Shared with Client
+                  Remarks Emailed to Client
                 </label>
                 <textarea
                   rows={2}
@@ -455,7 +555,88 @@ export default function PortalDashboardPage({ firmData, onSessionChange }) {
                   disabled={saving}
                   className="px-5 py-2 rounded-lg bg-[#0B162C] text-white font-semibold text-sm hover:bg-[#17284a] disabled:opacity-60 cursor-pointer"
                 >
-                  {saving ? "Saving..." : `Confirm ${modalAction}`}
+                  {saving ? "Saving & Sending Email..." : `Confirm ${modalAction} & Email`}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Email Conversation Thread Modal */}
+      {threadDoc && (
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-2xl w-full p-6 space-y-4 shadow-xl max-h-[90vh] flex flex-col">
+            <div className="flex items-center justify-between border-b border-stone-100 pb-3">
+              <div>
+                <div className="text-xs font-mono text-slate-500">
+                  {threadDoc.name} • {threadDoc.client_email}
+                </div>
+                <h2 className="text-lg font-bold text-[#0B162C]">Email Conversation Thread</h2>
+              </div>
+              <button
+                onClick={() => setThreadDoc(null)}
+                className="text-slate-400 hover:text-slate-700 text-sm font-semibold cursor-pointer"
+              >
+                Close
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto space-y-3 pr-1">
+              {loadingThread ? (
+                <p className="text-xs text-slate-500 py-6 text-center">Loading conversation...</p>
+              ) : threadMsgs.length === 0 ? (
+                <p className="text-xs text-slate-500 py-6 text-center">No email messages logged yet.</p>
+              ) : (
+                threadMsgs.map((msg) => (
+                  <div
+                    key={msg.name}
+                    className={`p-3.5 rounded-xl border text-xs ${
+                      msg.sent_or_received === "Received"
+                        ? "bg-stone-50 border-stone-200 ml-4"
+                        : "bg-[#FAF8F4] border-[#C59B43]/30 mr-4"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2 mb-1 text-[11px] text-slate-500">
+                      <span className="font-semibold text-[#0B162C]">
+                        {msg.sender_full_name || msg.sender} ({msg.sent_or_received})
+                      </span>
+                      <span>{String(msg.creation).slice(0, 16)}</span>
+                    </div>
+                    {msg.subject && <div className="font-semibold text-[#0B162C] mb-1">{msg.subject}</div>}
+                    <div
+                      className="text-slate-700 prose prose-xs max-w-none"
+                      dangerouslySetInnerHTML={{ __html: msg.content }}
+                    />
+                  </div>
+                ))
+              )}
+            </div>
+
+            <form onSubmit={handleSendReply} className="pt-3 border-t border-stone-100 space-y-2.5">
+              <textarea
+                rows={3}
+                required
+                value={replyText}
+                onChange={(e) => setReplyText(e.target.value)}
+                placeholder={
+                  isAdvocate
+                    ? `Reply to ${threadDoc.client_email} via system email...`
+                    : "Send a reply to your assigned Dropper counsel..."
+                }
+                className="w-full rounded-lg border border-stone-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#0B162C]"
+              />
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] text-slate-500">
+                  Sent via: {emailSetup?.sender_email || "System Email (ERPNext Communication)"}
+                </span>
+                <button
+                  type="submit"
+                  disabled={sendingReply}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0B162C] text-white text-xs font-semibold hover:bg-[#17284a] disabled:opacity-60 cursor-pointer"
+                >
+                  <Send className="w-3.5 h-3.5 text-[#C59B43]" />
+                  {sendingReply ? "Sending..." : "Send Email Reply"}
                 </button>
               </div>
             </form>

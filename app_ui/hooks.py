@@ -293,6 +293,7 @@ website_route_rules = [
     {"from_route": "/practice-areas", "to_route": "app_ui"},
     {"from_route": "/about", "to_route": "app_ui"},
     {"from_route": "/book", "to_route": "app_ui"},
+    {"from_route": "/track", "to_route": "app_ui"},
     {"from_route": "/portal-login", "to_route": "app_ui"},
     {"from_route": "/portal", "to_route": "app_ui"},
     {"from_route": "/portal/<path:subpath>", "to_route": "app_ui"},

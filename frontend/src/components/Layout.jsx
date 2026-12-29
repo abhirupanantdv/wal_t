@@ -14,6 +14,7 @@ export default function Layout({ children, session, onSessionChange }) {
     { to: "/practice-areas", label: "Practice Areas" },
     { to: "/about", label: "Firm & Chambers" },
     { to: "/book", label: "Book Consultation" },
+    { to: "/track", label: "Track & Email" },
   ];
 
   const handleLogout = async () => {
@@ -62,7 +63,7 @@ export default function Layout({ children, session, onSessionChange }) {
             </div>
           </Link>
 
-          <nav className="hidden md:flex items-center gap-7 text-sm">
+          <nav className="hidden md:flex items-center gap-6 text-sm">
             {navLinks.map((l) => (
               <Link
                 key={l.to}
@@ -192,6 +193,7 @@ export default function Layout({ children, session, onSessionChange }) {
             <h4 className="text-xs font-semibold uppercase tracking-wider text-[#C59B43]">Access</h4>
             <ul className="mt-3 space-y-2 text-sm">
               <li><Link to="/book" className="hover:text-white">Book Consultation (Guest)</Link></li>
+              <li><Link to="/track" className="hover:text-white">Track &amp; Email Thread</Link></li>
               <li><Link to="/portal-login" className="hover:text-white">Client &amp; Advocate Portal</Link></li>
               <li><a href="/app" className="hover:text-white text-slate-400">ERPNext Desk (/app)</a></li>
             </ul>

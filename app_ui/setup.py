@@ -3,10 +3,12 @@ from frappe.utils import add_days, today
 
 PORTAL_ROLE = "Law Portal User"
 ADVOCATE_ROLE = "Law Firm Advocate"
+CLIENT_ROLE_PROFILE = "Dropper Client Portal Profile"
+ADVOCATE_ROLE_PROFILE = "Dropper Advocate Workbench Profile"
 
 
 def after_install():
-	setup_roles()
+	setup_roles_and_profiles()
 	seed_practice_areas()
 	seed_demo_users()
 	seed_sample_consultations()
@@ -14,12 +16,12 @@ def after_install():
 
 
 def after_migrate():
-	setup_roles()
+	setup_roles_and_profiles()
 	seed_practice_areas()
 	frappe.db.commit()
 
 
-def setup_roles():
+def setup_roles_and_profiles():
 	roles = [
 		{"role_name": PORTAL_ROLE, "desk_access": 0},
 		{"role_name": ADVOCATE_ROLE, "desk_access": 1},
@@ -28,6 +30,31 @@ def setup_roles():
 		if not frappe.db.exists("Role", r["role_name"]):
 			doc = frappe.get_doc({"doctype": "Role", **r})
 			doc.insert(ignore_permissions=True)
+
+	profiles = [
+		{"role_profile": CLIENT_ROLE_PROFILE, "roles": [PORTAL_ROLE]},
+		{"role_profile": ADVOCATE_ROLE_PROFILE, "roles": [PORTAL_ROLE, ADVOCATE_ROLE]},
+	]
+	for p in profiles:
+		if not frappe.db.exists("Role Profile", p["role_profile"]):
+			doc = frappe.get_doc(
+				{
+					"doctype": "Role Profile",
+					"role_profile": p["role_profile"],
+					"roles": [{"role": role} for role in p["roles"]],
+				}
+			)
+			doc.insert(ignore_permissions=True)
+		else:
+			doc = frappe.get_doc("Role Profile", p["role_profile"])
+			existing = {row.role for row in doc.roles}
+			changed = False
+			for role in p["roles"]:
+				if role not in existing:
+					doc.append("roles", {"role": role})
+					changed = True
+			if changed:
+				doc.save(ignore_permissions=True)
 
 	# Ensure Administrator has both roles so Admin can test immediately
 	admin = frappe.get_doc("User", "Administrator")
@@ -138,14 +165,14 @@ def seed_demo_users():
 			"first_name": "Arjun",
 			"last_name": "Mehta (Senior Partner)",
 			"password": "Dropper@Adv2026!",
-			"roles": [PORTAL_ROLE, ADVOCATE_ROLE],
+			"role_profile": ADVOCATE_ROLE_PROFILE,
 		},
 		{
 			"email": "client@dropper.in",
 			"first_name": "Rohan",
 			"last_name": "Kapoor",
 			"password": "Dropper@Cli2026!",
-			"roles": [PORTAL_ROLE],
+			"role_profile": CLIENT_ROLE_PROFILE,
 		},
 	]
 	for u in users:
@@ -159,10 +186,15 @@ def seed_demo_users():
 					"enabled": 1,
 					"send_welcome_email": 0,
 					"new_password": u["password"],
-					"roles": [{"role": role} for role in u["roles"]],
+					"role_profile_name": u["role_profile"],
 				}
 			)
 			doc.insert(ignore_permissions=True)
+		else:
+			doc = frappe.get_doc("User", u["email"])
+			if doc.role_profile_name != u["role_profile"]:
+				doc.role_profile_name = u["role_profile"]
+				doc.save(ignore_permissions=True)
 
 
 def seed_sample_consultations():

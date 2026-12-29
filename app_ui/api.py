@@ -1,7 +1,7 @@
 import frappe
 from frappe import _
 from frappe.auth import LoginManager
-from frappe.utils import validate_email_address
+from frappe.utils import escape_html, get_url, validate_email_address
 
 PORTAL_ROLE = "Law Portal User"
 ADVOCATE_ROLE = "Law Firm Advocate"
@@ -29,6 +29,148 @@ CLIENT_TYPES = ["Individual / NRI", "Startup / MSME", "Corporate / Enterprise", 
 URGENCIES = ["Standard (3-5 days)", "Priority (24-48 hrs)", "Urgent / Caveat / Injunction"]
 
 
+def _get_system_email_account() -> dict:
+	outgoing = frappe.db.get_value(
+		"Email Account",
+		{"enable_outgoing": 1, "default_outgoing": 1},
+		["name", "email_id"],
+		as_dict=True,
+	) or frappe.db.get_value(
+		"Email Account",
+		{"enable_outgoing": 1},
+		["name", "email_id"],
+		as_dict=True,
+	)
+
+	incoming = frappe.db.get_value(
+		"Email Account",
+		{"enable_incoming": 1, "default_incoming": 1},
+		["name", "email_id"],
+		as_dict=True,
+	) or outgoing
+
+	return {
+		"outgoing_configured": bool(outgoing and outgoing.get("email_id")),
+		"sender_email": outgoing.get("email_id") if outgoing else None,
+		"reply_to_email": incoming.get("email_id") if incoming else (outgoing.get("email_id") if outgoing else None),
+		"account_name": outgoing.get("name") if outgoing else None,
+	}
+
+
+def _get_advocate_emails() -> list[str]:
+	adv_users = frappe.get_all(
+		"Has Role",
+		filters={"role": ["in", [ADVOCATE_ROLE]], "parenttype": "User"},
+		fields=["parent"],
+		distinct=True,
+	)
+	ids = [a["parent"] for a in adv_users if a["parent"] not in ("Guest", "Administrator")]
+	if not ids:
+		return []
+	rows = frappe.get_all(
+		"User",
+		filters={"name": ["in", ids], "enabled": 1},
+		fields=["email"],
+	)
+	return [r["email"] for r in rows if r.get("email")]
+
+
+def _log_and_send_email(
+	doc,
+	recipients: list[str],
+	subject: str,
+	html_body: str,
+	sender_email: str | None = None,
+	sent_or_received: str = "Sent",
+) -> dict:
+	sys_mail = _get_system_email_account()
+	system_sender = sys_mail.get("sender_email")
+	reply_to = sys_mail.get("reply_to_email") or system_sender
+	effective_sender = sender_email or system_sender or "noreply@dropper.in"
+
+	recipients = [r for r in (recipients or []) if r]
+	delivery_status = "Logged (No Outgoing Email Account Configured)"
+
+	if sys_mail["outgoing_configured"] and recipients:
+		try:
+			frappe.sendmail(
+				recipients=recipients,
+				sender=system_sender,
+				reply_to=reply_to,
+				subject=subject,
+				message=html_body,
+				reference_doctype="Law Consultation",
+				reference_name=doc.name,
+				now=True,
+			)
+			delivery_status = "Sent"
+			return {"delivery_status": delivery_status, "sender": system_sender}
+		except Exception as exc:
+			frappe.log_error(frappe.get_traceback(), "Dropper Law Consultation Email Failed")
+			delivery_status = f"Logged (SMTP error: {str(exc)[:120]})"
+
+	# Ensure a Communication entry is always recorded on Law Consultation even if SMTP isn't configured yet
+	comm = frappe.get_doc(
+		{
+			"doctype": "Communication",
+			"communication_type": "Communication",
+			"communication_medium": "Email",
+			"subject": subject,
+			"content": html_body,
+			"sender": effective_sender,
+			"recipients": ", ".join(recipients),
+			"sent_or_received": sent_or_received,
+			"reference_doctype": "Law Consultation",
+			"reference_name": doc.name,
+			"status": "Linked",
+		}
+	)
+	comm.insert(ignore_permissions=True)
+	return {"delivery_status": delivery_status, "sender": effective_sender, "communication": comm.name}
+
+
+def _build_consultation_email_html(doc, heading: str, intro: str) -> str:
+	track_url = f"{get_url()}/track?ref={doc.name}&email={doc.client_email}"
+	confirmed_date = doc.confirmed_date or doc.preferred_date
+	confirmed_slot = doc.confirmed_slot or doc.preferred_slot
+	connection_info = doc.meeting_link or "To be shared upon advocate acceptance"
+	advocate_name = doc.assigned_advocate_name or doc.assigned_advocate or "Dropper Chambers Intake Desk"
+	remarks_block = (
+		f"<p><strong>Advocate Remarks:</strong><br/>{escape_html(doc.client_remarks)}</p>"
+		if doc.client_remarks
+		else ""
+	)
+
+	return f"""
+	<div style="font-family: Arial, sans-serif; color: #111827; max-width: 640px; line-height: 1.55;">
+		<div style="background:#0B162C; color:#ffffff; padding:18px 22px; border-radius:8px 8px 0 0;">
+			<div style="font-size:11px; letter-spacing:2px; color:#C59B43; text-transform:uppercase;">Dropper • Advocates &amp; Solicitors (India)</div>
+			<h2 style="margin:6px 0 0 0; font-size:20px;">{escape_html(heading)}</h2>
+		</div>
+		<div style="border:1px solid #e5e7eb; border-top:none; padding:20px 22px; border-radius:0 0 8px 8px; background:#ffffff;">
+			<p>Dear {escape_html(doc.client_name)},</p>
+			<p>{escape_html(intro)}</p>
+			<table style="width:100%; border-collapse:collapse; margin:16px 0; font-size:13px;">
+				<tr><td style="padding:6px 8px; border-bottom:1px solid #f1f5f9; color:#64748b;">Reference ID</td><td style="padding:6px 8px; border-bottom:1px solid #f1f5f9;"><strong>{escape_html(doc.name)}</strong></td></tr>
+				<tr><td style="padding:6px 8px; border-bottom:1px solid #f1f5f9; color:#64748b;">Status</td><td style="padding:6px 8px; border-bottom:1px solid #f1f5f9;"><strong>{escape_html(doc.status)}</strong></td></tr>
+				<tr><td style="padding:6px 8px; border-bottom:1px solid #f1f5f9; color:#64748b;">Practice Area</td><td style="padding:6px 8px; border-bottom:1px solid #f1f5f9;">{escape_html(doc.practice_area)}</td></tr>
+				<tr><td style="padding:6px 8px; border-bottom:1px solid #f1f5f9; color:#64748b;">Matter</td><td style="padding:6px 8px; border-bottom:1px solid #f1f5f9;">{escape_html(doc.matter_title)}</td></tr>
+				<tr><td style="padding:6px 8px; border-bottom:1px solid #f1f5f9; color:#64748b;">Date &amp; IST Slot</td><td style="padding:6px 8px; border-bottom:1px solid #f1f5f9;"><strong>{escape_html(str(confirmed_date))} ({escape_html(str(confirmed_slot))})</strong></td></tr>
+				<tr><td style="padding:6px 8px; border-bottom:1px solid #f1f5f9; color:#64748b;">Mode &amp; Forum</td><td style="padding:6px 8px; border-bottom:1px solid #f1f5f9;">{escape_html(doc.consultation_mode)} • {escape_html(doc.jurisdiction)}</td></tr>
+				<tr><td style="padding:6px 8px; border-bottom:1px solid #f1f5f9; color:#64748b;">Assigned Counsel</td><td style="padding:6px 8px; border-bottom:1px solid #f1f5f9;">{escape_html(advocate_name)}</td></tr>
+				<tr><td style="padding:6px 8px; border-bottom:1px solid #f1f5f9; color:#64748b;">Connection / Chambers</td><td style="padding:6px 8px; border-bottom:1px solid #f1f5f9;"><strong>{escape_html(connection_info)}</strong></td></tr>
+			</table>
+			{remarks_block}
+			<p style="margin-top:16px;">
+				You can reply directly to this email or view your consultation &amp; conversation thread online:<br/>
+				<a href="{track_url}" style="color:#0B162C; font-weight:600;">{track_url}</a>
+			</p>
+			<p style="font-size:12px; color:#64748b; margin-top:20px;">Regards,<br/>Dropper Chambers (India)</p>
+		</div>
+	</div>
+	"""
+
+
 def _get_user_portal_flags(user: str | None = None) -> dict:
 	user = user or frappe.session.user
 	if not user or user == "Guest":
@@ -44,13 +186,14 @@ def _get_user_portal_flags(user: str | None = None) -> dict:
 	is_admin = user == "Administrator" or "System Manager" in roles
 	has_portal_access = is_admin or (PORTAL_ROLE in roles)
 	is_advocate = is_admin or (ADVOCATE_ROLE in roles)
-	user_doc = frappe.db.get_value("User", user, ["full_name", "email", "user_image"], as_dict=True) or {}
+	user_doc = frappe.db.get_value("User", user, ["full_name", "email", "user_image", "role_profile_name"], as_dict=True) or {}
 
 	return {
 		"logged_in": True,
 		"user": user,
 		"full_name": user_doc.get("full_name") or user,
 		"email": user_doc.get("email") or user,
+		"role_profile": user_doc.get("role_profile_name"),
 		"user_image": user_doc.get("user_image"),
 		"has_portal_access": has_portal_access,
 		"is_advocate": is_advocate,
@@ -69,6 +212,29 @@ def _require_portal_user() -> dict:
 			frappe.PermissionError,
 		)
 	return flags
+
+
+def _get_thread_for_doc(doc_name: str) -> list[dict]:
+	comms = frappe.get_all(
+		"Communication",
+		filters={
+			"reference_doctype": "Law Consultation",
+			"reference_name": doc_name,
+			"communication_type": ["in", ["Communication", "Comment"]],
+		},
+		fields=[
+			"name",
+			"subject",
+			"content",
+			"sender",
+			"sender_full_name",
+			"recipients",
+			"sent_or_received",
+			"creation",
+		],
+		order_by="creation asc",
+	)
+	return comms
 
 
 @frappe.whitelist(allow_guest=True)
@@ -117,9 +283,9 @@ def get_public_firm_data():
 			"client_types": CLIENT_TYPES,
 			"urgencies": URGENCIES,
 		},
+		"email_setup": _get_system_email_account(),
 		"session": _get_user_portal_flags(),
 	}
-
 
 
 def _get_booked_slots_for_date(date: str) -> set[str]:
@@ -203,14 +369,123 @@ def book_consultation(
 		}
 	)
 	doc.insert(ignore_permissions=True)
+
+	# Send initial email confirmation to client + notify advocates via system email
+	client_html = _build_consultation_email_html(
+		doc,
+		heading=f"Consultation Request Received ({doc.name})",
+		intro="Thank you for reaching out to Dropper. We have received your consultation request and initiated a preliminary conflict check. Our counsel will review and confirm your slot shortly.",
+	)
+	email_res = _log_and_send_email(
+		doc,
+		recipients=[doc.client_email],
+		subject=f"[{doc.name}] Dropper Legal Consultation Request — {doc.preferred_date} ({doc.preferred_slot})",
+		html_body=client_html,
+		sent_or_received="Sent",
+	)
+
+	adv_emails = _get_advocate_emails()
+	if adv_emails and _get_system_email_account()["outgoing_configured"]:
+		try:
+			frappe.sendmail(
+				recipients=adv_emails,
+				subject=f"[{doc.name}] New Consultation Request: {doc.client_name} ({doc.practice_area})",
+				message=f"<p>New guest/client booking <strong>{doc.name}</strong> from {escape_html(doc.client_name)} ({escape_html(doc.client_email)}) for <strong>{doc.preferred_date} {doc.preferred_slot}</strong>.</p><p>Matter: {escape_html(doc.matter_title)}</p>",
+				now=True,
+			)
+		except Exception:
+			frappe.log_error(frappe.get_traceback(), "Dropper Advocate Notification Email Failed")
+
 	frappe.db.commit()
 
 	return {
 		"ok": True,
 		"reference_code": doc.name,
+		"client_email": doc.client_email,
 		"status": doc.status,
 		"fee_inr": doc.fee_inr,
+		"email_delivery": email_res.get("delivery_status"),
 		"message": _("Consultation request {0} submitted successfully.").format(doc.name),
+	}
+
+
+@frappe.whitelist(allow_guest=True)
+def track_consultation(reference_code: str, client_email: str):
+	if not reference_code or not client_email:
+		frappe.throw(_("Reference Code and Email Address are required."))
+	ref = reference_code.strip().upper()
+	email = client_email.strip().lower()
+
+	doc = frappe.db.get_value(
+		"Law Consultation",
+		{"name": ref, "client_email": email},
+		[
+			"name",
+			"reference_code",
+			"status",
+			"urgency",
+			"practice_area",
+			"fee_inr",
+			"client_name",
+			"client_email",
+			"client_phone",
+			"organization",
+			"matter_title",
+			"matter_summary",
+			"jurisdiction",
+			"consultation_mode",
+			"preferred_date",
+			"preferred_slot",
+			"confirmed_date",
+			"confirmed_slot",
+			"assigned_advocate_name",
+			"meeting_link",
+			"client_remarks",
+		],
+		as_dict=True,
+	)
+	if not doc:
+		frappe.throw(_("No consultation found matching that Reference Code and Email Address."), frappe.DoesNotExistError)
+
+	return {
+		"consultation": doc,
+		"thread": _get_thread_for_doc(doc["name"]),
+		"email_setup": _get_system_email_account(),
+	}
+
+
+@frappe.whitelist(allow_guest=True)
+def guest_reply_consultation(reference_code: str, client_email: str, message: str):
+	if not reference_code or not client_email or not message or not message.strip():
+		frappe.throw(_("Reference Code, Email Address, and reply message are required."))
+
+	ref = reference_code.strip().upper()
+	email = client_email.strip().lower()
+	if not frappe.db.exists("Law Consultation", {"name": ref, "client_email": email}):
+		frappe.throw(_("Consultation not found for that Reference Code and Email."), frappe.PermissionError)
+
+	doc = frappe.get_doc("Law Consultation", ref)
+	adv_target = doc.assigned_advocate or (_get_advocate_emails()[0] if _get_advocate_emails() else None)
+	recipients = [adv_target] if adv_target else []
+	sys_email = _get_system_email_account().get("reply_to_email")
+	if sys_email and sys_email not in recipients:
+		recipients.append(sys_email)
+
+	html = f"<p><strong>Reply from {escape_html(doc.client_name)} ({escape_html(email)}):</strong></p><p>{escape_html(message.strip()).replace(chr(10), '<br/>')}</p>"
+	email_res = _log_and_send_email(
+		doc,
+		recipients=recipients,
+		subject=f"Re: [{doc.name}] {doc.matter_title}",
+		html_body=html,
+		sender_email=email,
+		sent_or_received="Received",
+	)
+	frappe.db.commit()
+
+	return {
+		"ok": True,
+		"email_delivery": email_res.get("delivery_status"),
+		"thread": _get_thread_for_doc(doc.name),
 	}
 
 
@@ -342,6 +617,72 @@ def get_consultations(status: str | None = None, search: str | None = None):
 		"session": session,
 		"consultations": rows,
 		"advocates": advocates,
+		"email_setup": _get_system_email_account(),
+	}
+
+
+@frappe.whitelist()
+def get_consultation_thread(name: str):
+	session = _require_portal_user()
+	doc = frappe.get_doc("Law Consultation", name)
+	is_owner = (
+		doc.user_account == session["user"]
+		or (doc.client_email or "").lower() == (session.get("email") or "").lower()
+	)
+	if not (session["is_advocate"] or is_owner):
+		frappe.throw(_("You are not authorized to view this conversation."), frappe.PermissionError)
+
+	return {
+		"name": doc.name,
+		"thread": _get_thread_for_doc(doc.name),
+		"email_setup": _get_system_email_account(),
+	}
+
+
+@frappe.whitelist()
+def reply_consultation_email(name: str, message: str):
+	if not message or not message.strip():
+		frappe.throw(_("Reply message cannot be empty."))
+
+	session = _require_portal_user()
+	doc = frappe.get_doc("Law Consultation", name)
+	is_owner = (
+		doc.user_account == session["user"]
+		or (doc.client_email or "").lower() == (session.get("email") or "").lower()
+	)
+	if not (session["is_advocate"] or is_owner):
+		frappe.throw(_("You are not authorized to reply on this consultation."), frappe.PermissionError)
+
+	if session["is_advocate"]:
+		recipients = [doc.client_email]
+		sender_label = session.get("full_name") or session["user"]
+		html = f"<p><strong>Message from {escape_html(sender_label)} (Dropper Legal):</strong></p><p>{escape_html(message.strip()).replace(chr(10), '<br/>')}</p>"
+		sent_or_received = "Sent"
+		sender_email = None  # Use system Email Account
+	else:
+		adv_target = doc.assigned_advocate or (_get_advocate_emails()[0] if _get_advocate_emails() else None)
+		recipients = [adv_target] if adv_target else []
+		sys_email = _get_system_email_account().get("reply_to_email")
+		if sys_email and sys_email not in recipients:
+			recipients.append(sys_email)
+		html = f"<p><strong>Client Reply from {escape_html(doc.client_name)}:</strong></p><p>{escape_html(message.strip()).replace(chr(10), '<br/>')}</p>"
+		sent_or_received = "Received"
+		sender_email = session.get("email") or doc.client_email
+
+	email_res = _log_and_send_email(
+		doc,
+		recipients=recipients,
+		subject=f"Re: [{doc.name}] {doc.matter_title}",
+		html_body=html,
+		sender_email=sender_email,
+		sent_or_received=sent_or_received,
+	)
+	frappe.db.commit()
+
+	return {
+		"ok": True,
+		"email_delivery": email_res.get("delivery_status"),
+		"thread": _get_thread_for_doc(doc.name),
 	}
 
 
@@ -372,8 +713,20 @@ def update_consultation_status(
 		if client_remarks:
 			doc.client_remarks = client_remarks
 		doc.save(ignore_permissions=True)
+
+		cancel_html = _build_consultation_email_html(
+			doc,
+			heading=f"Consultation Cancelled ({doc.name})",
+			intro="This consultation booking has been cancelled. You may schedule a new slot at any time.",
+		)
+		email_res = _log_and_send_email(
+			doc,
+			recipients=[doc.client_email],
+			subject=f"[{doc.name}] Consultation Cancelled — {doc.matter_title}",
+			html_body=cancel_html,
+		)
 		frappe.db.commit()
-		return {"ok": True, "status": doc.status}
+		return {"ok": True, "status": doc.status, "email_delivery": email_res.get("delivery_status")}
 
 	if not session["is_advocate"]:
 		frappe.throw(_("Only users with the '{0}' role can manage consultation workflow.").format(ADVOCATE_ROLE), frappe.PermissionError)
@@ -403,6 +756,30 @@ def update_consultation_status(
 		doc.advocate_notes = advocate_notes
 
 	doc.save(ignore_permissions=True)
+
+	intro_map = {
+		"accept": "Your legal consultation has been accepted by Dropper Chambers. Below are your confirmed date, IST slot, and connection details.",
+		"reschedule": "Your consultation has been rescheduled to a new confirmed IST slot. Please review the updated connection details below.",
+		"complete": "Thank you for consulting with Dropper Chambers. This consultation has been marked as completed.",
+		"decline": "We regret that we are unable to take up this consultation at this time. Please see the remarks below.",
+	}
+	email_html = _build_consultation_email_html(
+		doc,
+		heading=f"Consultation {doc.status} ({doc.name})",
+		intro=intro_map[action],
+	)
+	email_res = _log_and_send_email(
+		doc,
+		recipients=[doc.client_email],
+		subject=f"[{doc.name}] Consultation {doc.status}: {doc.confirmed_date or doc.preferred_date} ({doc.confirmed_slot or doc.preferred_slot})",
+		html_body=email_html,
+		sent_or_received="Sent",
+	)
 	frappe.db.commit()
 
-	return {"ok": True, "status": doc.status, "name": doc.name}
+	return {
+		"ok": True,
+		"status": doc.status,
+		"name": doc.name,
+		"email_delivery": email_res.get("delivery_status"),
+	}

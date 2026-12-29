@@ -69,6 +69,10 @@ export const api = {
   getPublicFirmData: () => frappeCall("app_ui.api.get_public_firm_data", {}, "GET").then(syncCsrf),
   getSlotAvailability: (date) => frappeCall("app_ui.api.get_slot_availability", { date }, "GET"),
   bookConsultation: (payload) => frappeCall("app_ui.api.book_consultation", payload, "POST"),
+  trackConsultation: (reference_code, client_email) =>
+    frappeCall("app_ui.api.track_consultation", { reference_code, client_email }, "GET"),
+  guestReplyConsultation: (reference_code, client_email, message) =>
+    frappeCall("app_ui.api.guest_reply_consultation", { reference_code, client_email, message }, "POST"),
   portalLogin: (usr, pwd) => frappeCall("app_ui.api.portal_login", { usr, pwd }, "POST").then(syncCsrf),
   portalLogout: () =>
     frappeCall("app_ui.api.portal_logout", {}, "POST").then((r) => {
@@ -78,7 +82,9 @@ export const api = {
   getPortalSession: () => frappeCall("app_ui.api.get_portal_session", {}, "GET").then(syncCsrf),
   getConsultations: (status, search) =>
     frappeCall("app_ui.api.get_consultations", { status, search }, "GET").then(syncCsrf),
+  getConsultationThread: (name) => frappeCall("app_ui.api.get_consultation_thread", { name }, "GET"),
+  replyConsultationEmail: (name, message) =>
+    frappeCall("app_ui.api.reply_consultation_email", { name, message }, "POST"),
   updateConsultationStatus: (payload) =>
     frappeCall("app_ui.api.update_consultation_status", payload, "POST"),
 };
-

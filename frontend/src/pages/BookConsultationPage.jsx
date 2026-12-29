@@ -1,6 +1,6 @@
 ﻿import React, { useEffect, useState } from "react";
 import { useSearchParams, Link } from "react-router-dom";
-import { Calendar, CheckCircle2, AlertCircle, IndianRupee, ArrowRight, Clock } from "lucide-react";
+import { Calendar, CheckCircle2, AlertCircle, IndianRupee, ArrowRight, Clock, Mail } from "lucide-react";
 import { api } from "../api";
 
 export default function BookConsultationPage({ firmData, session }) {
@@ -80,6 +80,10 @@ export default function BookConsultationPage({ firmData, session }) {
   };
 
   if (receipt) {
+    const trackUrl = `/track?ref=${encodeURIComponent(receipt.reference_code)}&email=${encodeURIComponent(
+      receipt.client_email || form.client_email
+    )}`;
+
     return (
       <div className="max-w-2xl mx-auto px-4 py-16">
         <div className="bg-white border border-stone-200 rounded-2xl p-8 text-center shadow-sm">
@@ -88,7 +92,7 @@ export default function BookConsultationPage({ firmData, session }) {
           </div>
           <h1 className="mt-5 text-3xl font-bold text-[#0B162C]">Consultation Request Recorded</h1>
           <p className="mt-2 text-sm text-slate-600">
-            Your request has been logged with Dropper Chambers for conflict check and advocate review.
+            Your request has been logged with Dropper Chambers and an email thread has been initiated for date confirmation &amp; connection details.
           </p>
           <div className="mt-6 bg-[#FAF8F4] border border-stone-200 rounded-xl p-5 text-left space-y-2 text-sm">
             <div className="flex justify-between">
@@ -105,8 +109,19 @@ export default function BookConsultationPage({ firmData, session }) {
                 ₹{Number(receipt.fee_inr || 0).toLocaleString("en-IN")}
               </span>
             </div>
+            <div className="flex justify-between">
+              <span className="text-slate-500">Email Notification</span>
+              <span className="font-medium text-slate-700 text-xs">{receipt.email_delivery || "Logged"}</span>
+            </div>
           </div>
           <div className="mt-7 flex flex-wrap justify-center gap-3">
+            <Link
+              to={trackUrl}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#C59B43] text-[#0B162C] text-sm font-semibold hover:bg-[#d6ad55]"
+            >
+              <Mail className="w-4 h-4" />
+              Track Status &amp; Email Thread
+            </Link>
             <button
               onClick={() => {
                 setReceipt(null);
@@ -114,15 +129,16 @@ export default function BookConsultationPage({ firmData, session }) {
               }}
               className="px-5 py-2.5 rounded-lg border border-stone-300 text-sm font-medium text-slate-700 hover:bg-stone-50 cursor-pointer"
             >
-              Book Another Consultation
+              Book Another
             </button>
-            <Link
-              to={session?.has_portal_access ? "/portal" : "/portal-login"}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#0B162C] text-white text-sm font-semibold hover:bg-[#17284a]"
-            >
-              {session?.has_portal_access ? "View in Portal" : "Sign in to Track Status"}
-              <ArrowRight className="w-4 h-4" />
-            </Link>
+            {session?.has_portal_access && (
+              <Link
+                to="/portal"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#0B162C] text-white text-sm font-semibold hover:bg-[#17284a]"
+              >
+                View in Portal <ArrowRight className="w-4 h-4" />
+              </Link>
+            )}
           </div>
         </div>
       </div>
@@ -139,7 +155,7 @@ export default function BookConsultationPage({ firmData, session }) {
           Book a Legal Consultation
         </h1>
         <p className="mt-2 text-sm text-slate-600 max-w-2xl">
-          Open to prospective guests and portal clients. Choose an available IST slot below; once submitted, an authorized Dropper advocate will review and confirm.
+          Book directly without logging in. Choose an available IST slot below; once submitted, all date updates, replies, and connection details flow via email and your Reference ID.
         </p>
       </div>
 
@@ -385,10 +401,10 @@ export default function BookConsultationPage({ firmData, session }) {
           <div className="bg-white border border-stone-200 rounded-2xl p-6 text-sm space-y-3">
             <div className="flex items-center gap-2 font-bold text-[#0B162C]">
               <Calendar className="w-4 h-4 text-[#9A7426]" />
-              Conflict Check &amp; Confidentiality
+              Email &amp; Conflict Check
             </div>
             <p className="text-xs text-slate-600 leading-relaxed">
-              Submitting a consultation request initiates a preliminary conflict check under Bar Council standards. An attorney-client relationship is formed only upon formal acceptance by a Dropper partner.
+              Confirmation, advocate acceptance, and video/chamber connection details are sent via the firm&apos;s ERPNext Email Account and available anytime on the <Link to="/track" className="text-[#0B162C] font-semibold underline">Track &amp; Email</Link> page.
             </p>
           </div>
         </aside>
@@ -396,4 +412,3 @@ export default function BookConsultationPage({ firmData, session }) {
     </div>
   );
 }
-EOF
