@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
@@ -13,7 +13,112 @@ import {
   Building2,
   PhoneCall,
   BookOpen,
+  Briefcase,
+  Award,
+  Users,
+  ChevronDown,
+  ChevronUp,
+  Layers,
 } from "lucide-react";
+
+const REPRESENTATIVE_MANDATES = [
+  {
+    sector: "Venture Capital & FEMA",
+    title: "USD 18M Series B Financing & SHA Structuring",
+    forum: "RBI • MCA • DPIIT",
+    summary:
+      "Advised a Bengaluru fintech enterprise on investor veto matrices, founder vesting, ESOP pool expansion, and RBI FC-GPR regulatory filings.",
+  },
+  {
+    sector: "Arbitration & High Court",
+    title: "Section 9 Interim Relief & EPC Arbitral Award",
+    forum: "Delhi High Court • DIAC",
+    summary:
+      "Secured urgent interim injunction restraining bank guarantee invocation and represented claimant in a ₹140 Cr infrastructure arbitration.",
+  },
+  {
+    sector: "Insolvency (IBC 2016)",
+    title: "Corporate Insolvency Resolution & NCLT Defense",
+    forum: "NCLT Mumbai • NCLAT",
+    summary:
+      "Represented financial creditors and Committee of Creditors in a ₹420 Cr CIRP restructuring under the Insolvency and Bankruptcy Code.",
+  },
+  {
+    sector: "Privacy, IP & TMT",
+    title: "Pan-India DPDP Act 2023 & Trademark Enforcement",
+    forum: "Bombay High Court • Trade Marks Registry",
+    summary:
+      "Implemented Digital Personal Data Protection compliance frameworks and obtained ex-parte John Doe anti-infringement orders for a media group.",
+  },
+  {
+    sector: "Real Estate & RERA",
+    title: "Joint Development & Commercial Township Due Diligence",
+    forum: "MahaRERA • Karnataka RERA",
+    summary:
+      "Conducted 30-year title verification, drafted JDA/escrow covenants, and resolved allottee regulatory proceedings across 1.2M sq. ft.",
+  },
+  {
+    sector: "Taxation & Regulatory",
+    title: "Cross-Border Transfer Pricing & GST Show-Cause Defense",
+    forum: "ITAT • GST Appellate Authority",
+    summary:
+      "Successfully contested ₹28 Cr IGST classification demand and structured Indo-Singapore holding-subsidiary IP royalty agreements.",
+  },
+];
+
+const INDUSTRY_SECTORS = [
+  "Fintech, Banking & NBFCs",
+  "Technology, SaaS & AI",
+  "Media, Film & Entertainment",
+  "Infrastructure, Energy & EPC",
+  "Pharmaceuticals & Healthcare",
+  "Real Estate & Urban Development",
+  "Manufacturing & Automotive",
+  "E-Commerce & Consumer Brands",
+];
+
+const COUNSEL_LEADERSHIP = [
+  {
+    name: "Adv. Arjun Mehta",
+    designation: "Senior Partner — Litigation & Arbitration",
+    chambers: "New Delhi Chambers",
+    enrollment: "Supreme Court & Delhi High Court",
+    focus: "Commercial Litigation, Sec. 9/11/34 Arbitration, Constitutional & Regulatory Writs.",
+  },
+  {
+    name: "Adv. Nandini Deshmukh",
+    designation: "Managing Partner — Corporate, M&A & IBC",
+    chambers: "Mumbai BKC Chambers",
+    enrollment: "Bombay High Court & NCLT",
+    focus: "Private Equity, M&A, SEBI/FEMA Cross-Border Structuring, and IBC Restructuring.",
+  },
+  {
+    name: "Adv. Karthik Rao",
+    designation: "Partner — Technology, IPR & Taxation",
+    chambers: "Bengaluru Chambers",
+    enrollment: "Karnataka High Court & ITAT",
+    focus: "Startup Venture Rounds, DPDP Data Privacy, SaaS Licensing, IP & GST Advisory.",
+  },
+];
+
+const CLIENT_FAQS = [
+  {
+    q: "How does Dropper handle confidentiality and conflict-of-interest checks?",
+    a: "Every consultation request undergoes an internal conflict check against active mandates across our New Delhi, Mumbai, and Bengaluru chambers before a counsel slot is confirmed. All shared summaries remain strictly confidential.",
+  },
+  {
+    q: "Can NRIs or international businesses consult on Indian legal & FEMA matters?",
+    a: "Yes. We regularly advise NRIs, overseas funds, and foreign parent companies on FEMA/RBI compliance, Indian subsidiary setup, property disputes, and cross-border arbitration via Video Conference.",
+  },
+  {
+    q: "What happens immediately after I submit a consultation booking?",
+    a: "You receive a unique Reference Code (DRP-CON-YYYY-#####) and email confirmation. Once a partner reviews and accepts your slot, you receive the confirmed IST date, assigned counsel details, and your video link or chamber address.",
+  },
+  {
+    q: "Can I ask follow-up questions or share additional facts before the call?",
+    a: "Yes. Reply directly to the confirmation email or open the Track & Reply page with your Reference Code and email address to message your assigned counsel.",
+  },
+];
 
 export default function HomePage({ firmData }) {
   const practiceAreas = firmData?.practice_areas || [];
@@ -23,6 +128,7 @@ export default function HomePage({ firmData }) {
   const insights = settings.legal_insights || [];
   const showFull = settings.show_all_sections_on_home !== false;
   const isLight = Boolean(settings?.theme?.is_light);
+  const [openFaq, setOpenFaq] = useState(0);
 
   return (
     <div>
@@ -42,13 +148,16 @@ export default function HomePage({ firmData }) {
               style={{
                 backgroundColor: isLight ? "var(--bg-surface)" : "rgba(255,255,255,0.06)",
                 borderColor: "var(--accent)",
-                color: isLight ? "var(--accent)" : "var(--accent)",
+                color: "var(--accent)",
               }}
             >
               <Scale className="w-3.5 h-3.5" />
               {settings.hero_badge || "Indian Corporate, Litigation & Regulatory Practice"}
             </span>
-            <h1 className="mt-6 text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight tracking-tight" style={{ color: "var(--hero-text)" }}>
+            <h1
+              className="mt-6 text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight tracking-tight"
+              style={{ color: "var(--hero-text)" }}
+            >
               {settings.hero_headline || "Principled Counsel for Complex Indian Law & Commerce."}
             </h1>
             <p className="mt-6 text-lg leading-relaxed max-w-2xl" style={{ color: "var(--hero-subtext)" }}>
@@ -95,7 +204,7 @@ export default function HomePage({ firmData }) {
           >
             {[
               { label: "Practice Verticals", value: `${practiceAreas.length || 8}+` },
-              { label: "Chambers Network", value: `${chambers.length || 3} Branches` },
+              { label: "Chambers Network", value: `${chambers.length || 3} Metros` },
               { label: "Courts & Tribunals", value: "SC • HC • NCLT" },
               { label: "Jurisdiction", value: `${firm.country || "India"} (${firm.currency || "INR"})` },
             ].map((stat) => (
@@ -181,6 +290,69 @@ export default function HomePage({ firmData }) {
           ))}
         </div>
       </section>
+
+      {/* Representative Mandates & Industry Sectors */}
+      {showFull && (
+        <section className="border-t py-16" style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border-color)" }}>
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+              <div>
+                <div className="text-xs font-semibold uppercase tracking-[0.2em]" style={{ color: "var(--accent-muted)" }}>
+                  Track Record
+                </div>
+                <h2 className="mt-2 text-3xl font-bold" style={{ color: "var(--text-main)" }}>
+                  Representative Indian Mandates
+                </h2>
+              </div>
+              <span className="inline-flex items-center gap-1.5 text-xs" style={{ color: "var(--text-muted)" }}>
+                <Award className="w-4 h-4" style={{ color: "var(--accent)" }} />
+                Illustrative sector mandates across Indian courts &amp; regulators
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              {REPRESENTATIVE_MANDATES.map((m) => (
+                <div
+                  key={m.title}
+                  className="border rounded-xl p-5 flex flex-col justify-between"
+                  style={{ backgroundColor: "var(--bg-primary)", borderColor: "var(--border-color)" }}
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-wider">
+                      <span style={{ color: "var(--accent-muted)" }}>{m.sector}</span>
+                      <span style={{ color: "var(--text-muted)" }}>{m.forum}</span>
+                    </div>
+                    <h3 className="mt-2.5 text-base font-bold" style={{ color: "var(--text-main)" }}>
+                      {m.title}
+                    </h3>
+                    <p className="mt-2 text-xs leading-relaxed" style={{ color: "var(--text-muted)" }}>
+                      {m.summary}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="border rounded-2xl p-6 sm:p-8" style={{ backgroundColor: "var(--bg-primary)", borderColor: "var(--border-color)" }}>
+              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em]" style={{ color: "var(--accent-muted)" }}>
+                <Layers className="w-4 h-4" />
+                Industry Focus Across India
+              </div>
+              <div className="mt-4 flex flex-wrap gap-2.5">
+                {INDUSTRY_SECTORS.map((sec) => (
+                  <span
+                    key={sec}
+                    className="px-3.5 py-2 rounded-lg border text-xs font-medium"
+                    style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border-color)", color: "var(--text-main)" }}
+                  >
+                    {sec}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Consultation Modes & Engagement Flow */}
       <section className="border-y py-16" style={{ backgroundColor: "var(--bg-muted)", borderColor: "var(--border-color)" }}>
@@ -286,9 +458,59 @@ export default function HomePage({ firmData }) {
         </div>
       </section>
 
+      {/* Senior Counsel & Practice Leadership */}
+      {showFull && (
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+          <div className="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <div className="text-xs font-semibold uppercase tracking-[0.2em]" style={{ color: "var(--accent-muted)" }}>
+                Chambers Leadership
+              </div>
+              <h2 className="mt-2 text-3xl font-bold" style={{ color: "var(--text-main)" }}>
+                Partners &amp; Practice Heads
+              </h2>
+            </div>
+            <span className="inline-flex items-center gap-1.5 text-xs" style={{ color: "var(--text-muted)" }}>
+              <Users className="w-4 h-4" style={{ color: "var(--accent)" }} />
+              Bar Council Enrolled Counsel
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {COUNSEL_LEADERSHIP.map((leader) => (
+              <div
+                key={leader.name}
+                className="border rounded-xl p-6 space-y-2.5"
+                style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border-color)" }}
+              >
+                <div className="flex items-center gap-3">
+                  <div
+                    className="w-11 h-11 rounded-full flex items-center justify-center font-serif-display font-bold text-base shrink-0"
+                    style={{ backgroundColor: "var(--bg-muted)", color: "var(--accent)" }}
+                  >
+                    {leader.name.replace("Adv. ", "").slice(0, 2).toUpperCase()}
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-base" style={{ color: "var(--text-main)" }}>{leader.name}</h3>
+                    <div className="text-xs font-medium" style={{ color: "var(--accent-muted)" }}>{leader.designation}</div>
+                  </div>
+                </div>
+                <div className="pt-2 text-xs flex items-center gap-1.5" style={{ color: "var(--text-muted)" }}>
+                  <Briefcase className="w-3.5 h-3.5 shrink-0" />
+                  <span>{leader.enrollment} • {leader.chambers}</span>
+                </div>
+                <p className="text-xs leading-relaxed" style={{ color: "var(--text-muted)" }}>
+                  {leader.focus}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* Indian Legal Briefings & Insights */}
       {showFull && insights.length > 0 && (
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
           <div className="mb-8">
             <div className="text-xs font-semibold uppercase tracking-[0.2em]" style={{ color: "var(--accent-muted)" }}>
               Knowledge &amp; Regulatory Desk
@@ -391,6 +613,78 @@ export default function HomePage({ firmData }) {
           ))}
         </div>
       </section>
+
+      {/* Client FAQs & Consultation CTA */}
+      {showFull && (
+        <section className="border-t py-16" style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border-color)" }}>
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+            <div className="text-center">
+              <div className="text-xs font-semibold uppercase tracking-[0.2em]" style={{ color: "var(--accent-muted)" }}>
+                Client Information
+              </div>
+              <h2 className="mt-2 text-3xl font-bold" style={{ color: "var(--text-main)" }}>
+                Frequently Asked Questions
+              </h2>
+            </div>
+
+            <div className="space-y-3">
+              {CLIENT_FAQS.map((item, idx) => {
+                const isOpen = openFaq === idx;
+                return (
+                  <div
+                    key={item.q}
+                    className="border rounded-xl overflow-hidden"
+                    style={{ backgroundColor: "var(--bg-primary)", borderColor: "var(--border-color)" }}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setOpenFaq(isOpen ? -1 : idx)}
+                      className="w-full px-5 py-4 flex items-center justify-between text-left font-semibold text-sm cursor-pointer"
+                      style={{ color: "var(--text-main)" }}
+                    >
+                      <span>{item.q}</span>
+                      {isOpen ? <ChevronUp className="w-4 h-4 shrink-0" /> : <ChevronDown className="w-4 h-4 shrink-0" />}
+                    </button>
+                    {isOpen && (
+                      <div className="px-5 pb-4 text-xs sm:text-sm leading-relaxed" style={{ color: "var(--text-muted)" }}>
+                        {item.a}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            <div
+              className="rounded-2xl p-8 text-center border space-y-4"
+              style={{ backgroundColor: "var(--bg-muted)", borderColor: "var(--border-color)" }}
+            >
+              <h3 className="text-2xl font-bold" style={{ color: "var(--text-main)" }}>
+                Ready to Discuss Your Legal Matter?
+              </h3>
+              <p className="text-sm max-w-xl mx-auto" style={{ color: "var(--text-muted)" }}>
+                Select a live IST slot with our New Delhi, Mumbai, or Bengaluru chambers and receive confirmation details directly via email.
+              </p>
+              <div className="flex flex-wrap justify-center gap-3 pt-2">
+                <Link
+                  to="/book"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-lg font-semibold text-sm"
+                  style={{ backgroundColor: "var(--btn-bg)", color: "var(--btn-text)" }}
+                >
+                  Book a Consultation <ArrowRight className="w-4 h-4" />
+                </Link>
+                <Link
+                  to="/track"
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-lg border font-medium text-sm"
+                  style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border-color)", color: "var(--text-main)" }}
+                >
+                  Track Existing Request
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
     </div>
   );
 }

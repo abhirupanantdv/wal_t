@@ -57,6 +57,11 @@
    - Added full light/dark CSS token support (`--header-bg`, `--header-text`, `--hero-bg`, `--hero-text`, `--hero-subtext`, `--footer-bg`, `--footer-text`, `--btn-bg`, `--btn-text`).
    - Expanded the main screen (`HomePage`) with Consultation Modes (`Video Conference`, `In-Person (Chambers)`, `Telephone Call`) and Desk-editable **Indian Legal Briefings & Regulatory Updates** (`insights_heading`, `legal_insights`, `show_all_sections_on_home`).
 
+
+7. **Client-Ready Flagship Showcase & Copy Polish**:
+   - Removed all "No Login" wording from consultation intake copy.
+   - Added **Representative Indian Mandates**, **Industry Focus Across India**, **Partners & Practice Heads**, and interactive **Client FAQs** + consultation CTA directly onto the main screen (`HomePage`).
+
 ---
 
 ## 2. Access & Credentials Reference
