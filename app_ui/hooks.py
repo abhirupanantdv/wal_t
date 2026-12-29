@@ -279,3 +279,21 @@ app_license = "mit"
 # List of apps whose translatable strings should be excluded from this app's translations.
 # ignore_translatable_strings_from = []
 
+
+
+# App UI Setup & Routing
+# ----------------------
+after_install = "app_ui.setup.after_install"
+after_migrate = "app_ui.setup.after_migrate"
+
+home_page = "app_ui"
+
+website_route_rules = [
+    {"from_route": "/", "to_route": "app_ui"},
+    {"from_route": "/practice-areas", "to_route": "app_ui"},
+    {"from_route": "/about", "to_route": "app_ui"},
+    {"from_route": "/book", "to_route": "app_ui"},
+    {"from_route": "/portal-login", "to_route": "app_ui"},
+    {"from_route": "/portal", "to_route": "app_ui"},
+    {"from_route": "/portal/<path:subpath>", "to_route": "app_ui"},
+]

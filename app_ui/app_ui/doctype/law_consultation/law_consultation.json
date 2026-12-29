@@ -1,0 +1,259 @@
+{
+ "actions": [],
+ "autoname": "format:DRP-CON-{YYYY}-{#####}",
+ "creation": "2026-12-29 15:45:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "reference_code",
+  "status",
+  "urgency",
+  "column_break_top",
+  "company",
+  "practice_area",
+  "fee_inr",
+  "section_client",
+  "client_name",
+  "client_email",
+  "client_phone",
+  "column_break_client",
+  "organization",
+  "client_type",
+  "user_account",
+  "section_matter",
+  "matter_title",
+  "jurisdiction",
+  "consultation_mode",
+  "column_break_matter",
+  "preferred_date",
+  "preferred_slot",
+  "matter_summary",
+  "section_workflow",
+  "assigned_advocate",
+  "assigned_advocate_name",
+  "confirmed_date",
+  "confirmed_slot",
+  "column_break_workflow",
+  "meeting_link",
+  "client_remarks",
+  "advocate_notes"
+ ],
+ "fields": [
+  {
+   "fieldname": "reference_code",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Reference Code",
+   "read_only": 1
+  },
+  {
+   "default": "Pending Review",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Pending Review\nAccepted\nRescheduled\nCompleted\nDeclined\nCancelled",
+   "reqd": 1
+  },
+  {
+   "default": "Standard (3-5 days)",
+   "fieldname": "urgency",
+   "fieldtype": "Select",
+   "label": "Urgency",
+   "options": "Standard (3-5 days)\nPriority (24-48 hrs)\nUrgent / Caveat / Injunction"
+  },
+  {
+   "fieldname": "column_break_top",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company"
+  },
+  {
+   "fieldname": "practice_area",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Practice Area",
+   "options": "Law Practice Area",
+   "reqd": 1
+  },
+  {
+   "fieldname": "fee_inr",
+   "fieldtype": "Currency",
+   "label": "Consultation Fee (INR)"
+  },
+  {
+   "fieldname": "section_client",
+   "fieldtype": "Section Break",
+   "label": "Client Details"
+  },
+  {
+   "fieldname": "client_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Client Full Name",
+   "reqd": 1
+  },
+  {
+   "fieldname": "client_email",
+   "fieldtype": "Data",
+   "label": "Client Email",
+   "options": "Email",
+   "reqd": 1
+  },
+  {
+   "fieldname": "client_phone",
+   "fieldtype": "Data",
+   "label": "Phone / WhatsApp",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_client",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "organization",
+   "fieldtype": "Data",
+   "label": "Organization / Entity"
+  },
+  {
+   "default": "Individual / NRI",
+   "fieldname": "client_type",
+   "fieldtype": "Select",
+   "label": "Client Type",
+   "options": "Individual / NRI\nStartup / MSME\nCorporate / Enterprise\nPSU / Institution"
+  },
+  {
+   "fieldname": "user_account",
+   "fieldtype": "Link",
+   "label": "Portal User Account",
+   "options": "User"
+  },
+  {
+   "fieldname": "section_matter",
+   "fieldtype": "Section Break",
+   "label": "Matter & Scheduling"
+  },
+  {
+   "fieldname": "matter_title",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Matter Subject",
+   "reqd": 1
+  },
+  {
+   "default": "Supreme Court / Delhi NCR",
+   "fieldname": "jurisdiction",
+   "fieldtype": "Select",
+   "label": "Jurisdiction / Forum",
+   "options": "Supreme Court / Delhi NCR\nBombay High Court / Mumbai\nKarnataka High Court / Bengaluru\nMadras High Court / Chennai\nTelangana High Court / Hyderabad\nNCLT / Regulatory Tribunals\nPan-India / Advisory"
+  },
+  {
+   "default": "Video Conference",
+   "fieldname": "consultation_mode",
+   "fieldtype": "Select",
+   "label": "Consultation Mode",
+   "options": "Video Conference\nIn-Person (Chambers)\nTelephone Call"
+  },
+  {
+   "fieldname": "column_break_matter",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "preferred_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Preferred Date",
+   "reqd": 1
+  },
+  {
+   "default": "10:30 AM IST",
+   "fieldname": "preferred_slot",
+   "fieldtype": "Select",
+   "label": "Preferred Slot",
+   "options": "10:30 AM IST\n12:00 PM IST\n03:00 PM IST\n04:30 PM IST\n06:00 PM IST"
+  },
+  {
+   "fieldname": "matter_summary",
+   "fieldtype": "Text",
+   "label": "Brief Facts / Query",
+   "reqd": 1
+  },
+  {
+   "fieldname": "section_workflow",
+   "fieldtype": "Section Break",
+   "label": "Advocate Review & Scheduling"
+  },
+  {
+   "fieldname": "assigned_advocate",
+   "fieldtype": "Link",
+   "label": "Assigned Advocate",
+   "options": "User"
+  },
+  {
+   "fieldname": "assigned_advocate_name",
+   "fieldtype": "Data",
+   "label": "Assigned Advocate Name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "confirmed_date",
+   "fieldtype": "Date",
+   "label": "Confirmed Date"
+  },
+  {
+   "fieldname": "confirmed_slot",
+   "fieldtype": "Data",
+   "label": "Confirmed Slot"
+  },
+  {
+   "fieldname": "column_break_workflow",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "meeting_link",
+   "fieldtype": "Data",
+   "label": "Chamber Address / Video Link"
+  },
+  {
+   "fieldname": "client_remarks",
+   "fieldtype": "Small Text",
+   "label": "Remarks Shared with Client"
+  },
+  {
+   "fieldname": "advocate_notes",
+   "fieldtype": "Text",
+   "label": "Internal Advocate Notes"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-29 15:45:00.000000",
+ "modified_by": "Administrator",
+ "module": "App Ui",
+ "name": "Law Consultation",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

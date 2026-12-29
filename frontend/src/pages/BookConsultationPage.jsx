@@ -1,0 +1,341 @@
+import React, { useEffect, useState } from "react";
+import { useSearchParams, Link } from "react-router-dom";
+import { Calendar, CheckCircle2, AlertCircle, IndianRupee, ArrowRight } from "lucide-react";
+import { api } from "../api";
+
+export default function BookConsultationPage({ firmData, session }) {
+  const [searchParams] = useSearchParams();
+  const practiceAreas = firmData?.practice_areas || [];
+  const options = firmData?.options || {};
+
+  const defaultPractice = searchParams.get("practice") || practiceAreas[0]?.name || "";
+  const tomorrow = new Date(Date.now() + 86400000).toISOString().split("T")[0];
+
+  const [form, setForm] = useState({
+    client_name: session?.full_name && session.user !== "Guest" ? session.full_name : "",
+    client_email: session?.email && session.user !== "Guest" ? session.email : "",
+    client_phone: "",
+    organization: "",
+    client_type: "Individual / NRI",
+    practice_area: defaultPractice,
+    jurisdiction: "Supreme Court / Delhi NCR",
+    consultation_mode: "Video Conference",
+    preferred_date: tomorrow,
+    preferred_slot: "10:30 AM IST",
+    urgency: "Standard (3-5 days)",
+    matter_title: "",
+    matter_summary: "",
+  });
+
+  useEffect(() => {
+    const qp = searchParams.get("practice");
+    if (qp) {
+      setForm((f) => ({ ...f, practice_area: qp }));
+    } else if (!form.practice_area && practiceAreas.length > 0) {
+      setForm((f) => ({ ...f, practice_area: practiceAreas[0].name }));
+    }
+  }, [searchParams, practiceAreas.length]);
+
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
+  const [receipt, setReceipt] = useState(null);
+
+  const selectedArea = practiceAreas.find((p) => p.name === form.practice_area);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
+    setSubmitting(true);
+    try {
+      const res = await api.bookConsultation(form);
+      setReceipt(res);
+    } catch (err) {
+      setError(err.message || "Could not submit consultation request.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  if (receipt) {
+    return (
+      <div className="max-w-2xl mx-auto px-4 py-16">
+        <div className="bg-white border border-stone-200 rounded-2xl p-8 text-center shadow-sm">
+          <div className="w-14 h-14 rounded-full bg-emerald-50 text-emerald-700 flex items-center justify-center mx-auto">
+            <CheckCircle2 className="w-8 h-8" />
+          </div>
+          <h1 className="mt-5 text-3xl font-bold text-[#0B162C]">Consultation Request Recorded</h1>
+          <p className="mt-2 text-sm text-slate-600">
+            Your request has been logged with Dropper Chambers for conflict check and advocate review.
+          </p>
+          <div className="mt-6 bg-[#FAF8F4] border border-stone-200 rounded-xl p-5 text-left space-y-2 text-sm">
+            <div className="flex justify-between">
+              <span className="text-slate-500">Reference Code</span>
+              <span className="font-mono font-bold text-[#0B162C]">{receipt.reference_code}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-slate-500">Current Status</span>
+              <span className="font-semibold text-amber-700">{receipt.status}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-slate-500">Estimated Fee</span>
+              <span className="font-semibold text-[#0B162C]">
+                ₹{Number(receipt.fee_inr || 0).toLocaleString("en-IN")}
+              </span>
+            </div>
+          </div>
+          <div className="mt-7 flex flex-wrap justify-center gap-3">
+            <button
+              onClick={() => {
+                setReceipt(null);
+                setForm((f) => ({ ...f, matter_title: "", matter_summary: "" }));
+              }}
+              className="px-5 py-2.5 rounded-lg border border-stone-300 text-sm font-medium text-slate-700 hover:bg-stone-50 cursor-pointer"
+            >
+              Book Another Consultation
+            </button>
+            <Link
+              to={session?.has_portal_access ? "/portal" : "/portal-login"}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#0B162C] text-white text-sm font-semibold hover:bg-[#17284a]"
+            >
+              {session?.has_portal_access ? "View in Portal" : "Sign in to Track Status"}
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div className="mb-8">
+        <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#9A7426]">
+          Guest &amp; Client Intake
+        </span>
+        <h1 className="mt-2 text-3xl sm:text-4xl font-bold text-[#0B162C]">
+          Book a Legal Consultation
+        </h1>
+        <p className="mt-2 text-sm text-slate-600 max-w-2xl">
+          Open to prospective guests and portal clients. Once submitted, an authorized Dropper advocate will review and accept or propose a confirmed IST slot.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <form
+          onSubmit={handleSubmit}
+          className="lg:col-span-2 bg-white border border-stone-200 rounded-2xl p-6 sm:p-8 space-y-6 shadow-sm"
+        >
+          {error && (
+            <div className="flex items-start gap-2.5 p-3.5 rounded-lg bg-red-50 border border-red-200 text-red-800 text-sm">
+              <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
+              <span>{error}</span>
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">Full Name *</label>
+              <input
+                type="text"
+                required
+                value={form.client_name}
+                onChange={(e) => setForm({ ...form, client_name: e.target.value })}
+                placeholder="e.g. Ananya Sharma"
+                className="w-full rounded-lg border border-stone-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#0B162C]"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">Email Address *</label>
+              <input
+                type="email"
+                required
+                value={form.client_email}
+                onChange={(e) => setForm({ ...form, client_email: e.target.value })}
+                placeholder="ananya@company.in"
+                className="w-full rounded-lg border border-stone-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#0B162C]"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">Phone / WhatsApp *</label>
+              <input
+                type="tel"
+                required
+                value={form.client_phone}
+                onChange={(e) => setForm({ ...form, client_phone: e.target.value })}
+                placeholder="+91 98XXXXXXXX"
+                className="w-full rounded-lg border border-stone-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#0B162C]"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">Organization / Entity</label>
+              <input
+                type="text"
+                value={form.organization}
+                onChange={(e) => setForm({ ...form, organization: e.target.value })}
+                placeholder="Optional (Company / Startup / Individual)"
+                className="w-full rounded-lg border border-stone-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#0B162C]"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-stone-100">
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">Practice Area *</label>
+              <select
+                required
+                value={form.practice_area}
+                onChange={(e) => setForm({ ...form, practice_area: e.target.value })}
+                className="w-full rounded-lg border border-stone-300 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:border-[#0B162C]"
+              >
+                {practiceAreas.map((pa) => (
+                  <option key={pa.name} value={pa.name}>
+                    {pa.title}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">Client Type</label>
+              <select
+                value={form.client_type}
+                onChange={(e) => setForm({ ...form, client_type: e.target.value })}
+                className="w-full rounded-lg border border-stone-300 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:border-[#0B162C]"
+              >
+                {(options.client_types || []).map((c) => (
+                  <option key={c} value={c}>{c}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">Jurisdiction / Forum</label>
+              <select
+                value={form.jurisdiction}
+                onChange={(e) => setForm({ ...form, jurisdiction: e.target.value })}
+                className="w-full rounded-lg border border-stone-300 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:border-[#0B162C]"
+              >
+                {(options.jurisdictions || []).map((j) => (
+                  <option key={j} value={j}>{j}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">Consultation Mode</label>
+              <select
+                value={form.consultation_mode}
+                onChange={(e) => setForm({ ...form, consultation_mode: e.target.value })}
+                className="w-full rounded-lg border border-stone-300 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:border-[#0B162C]"
+              >
+                {(options.modes || []).map((m) => (
+                  <option key={m} value={m}>{m}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">Preferred Date *</label>
+              <input
+                type="date"
+                required
+                min={new Date().toISOString().split("T")[0]}
+                value={form.preferred_date}
+                onChange={(e) => setForm({ ...form, preferred_date: e.target.value })}
+                className="w-full rounded-lg border border-stone-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#0B162C]"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">Preferred IST Slot</label>
+              <select
+                value={form.preferred_slot}
+                onChange={(e) => setForm({ ...form, preferred_slot: e.target.value })}
+                className="w-full rounded-lg border border-stone-300 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:border-[#0B162C]"
+              >
+                {(options.time_slots || []).map((s) => (
+                  <option key={s} value={s}>{s}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div className="space-y-4 pt-2 border-t border-stone-100">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="sm:col-span-2">
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">Matter Subject *</label>
+                <input
+                  type="text"
+                  required
+                  value={form.matter_title}
+                  onChange={(e) => setForm({ ...form, matter_title: e.target.value })}
+                  placeholder="e.g. Founders Agreement / NCLT Section 7 Notice"
+                  className="w-full rounded-lg border border-stone-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#0B162C]"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">Urgency</label>
+                <select
+                  value={form.urgency}
+                  onChange={(e) => setForm({ ...form, urgency: e.target.value })}
+                  className="w-full rounded-lg border border-stone-300 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:border-[#0B162C]"
+                >
+                  {(options.urgencies || []).map((u) => (
+                    <option key={u} value={u}>{u}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">Brief Facts / Legal Query *</label>
+              <textarea
+                required
+                rows={4}
+                value={form.matter_summary}
+                onChange={(e) => setForm({ ...form, matter_summary: e.target.value })}
+                placeholder="Summarize parties involved (for conflict check), key dates, and relief or advice sought..."
+                className="w-full rounded-lg border border-stone-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#0B162C]"
+              />
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            disabled={submitting}
+            className="w-full py-3.5 rounded-lg bg-[#0B162C] text-white font-semibold text-sm hover:bg-[#17284a] disabled:opacity-60 transition cursor-pointer"
+          >
+            {submitting ? "Submitting Request..." : "Submit Consultation Request"}
+          </button>
+        </form>
+
+        <aside className="space-y-5">
+          {selectedArea && (
+            <div className="bg-[#0B162C] text-white rounded-2xl p-6 border border-[#C59B43]/30">
+              <div className="text-xs uppercase tracking-wider text-[#C59B43] font-semibold">
+                Selected Practice
+              </div>
+              <h3 className="mt-2 text-xl font-bold">{selectedArea.title}</h3>
+              <p className="mt-2 text-xs text-slate-300 leading-relaxed">{selectedArea.short_summary}</p>
+              <div className="mt-5 pt-4 border-t border-slate-800 flex items-center justify-between text-sm">
+                <span className="text-slate-400">Consultation Fee</span>
+                <span className="inline-flex items-center font-bold text-[#C59B43]">
+                  <IndianRupee className="w-4 h-4" />
+                  {Number(selectedArea.consultation_fee_inr || 0).toLocaleString("en-IN")}
+                </span>
+              </div>
+              <div className="mt-2 flex items-center justify-between text-xs text-slate-400">
+                <span>Session Duration</span>
+                <span>{selectedArea.duration_minutes} minutes</span>
+              </div>
+            </div>
+          )}
+
+          <div className="bg-white border border-stone-200 rounded-2xl p-6 text-sm space-y-3">
+            <div className="flex items-center gap-2 font-bold text-[#0B162C]">
+              <Calendar className="w-4 h-4 text-[#9A7426]" />
+              Conflict Check &amp; Confidentiality
+            </div>
+            <p className="text-xs text-slate-600 leading-relaxed">
+              Submitting a consultation request initiates a preliminary conflict check under Bar Council standards. An attorney-client relationship is formed only upon formal acceptance by a Dropper partner.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  );
+}
