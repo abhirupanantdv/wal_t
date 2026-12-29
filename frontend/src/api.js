@@ -67,6 +67,7 @@ export async function frappeCall(method, params = {}, httpMethod = "GET") {
 
 export const api = {
   getPublicFirmData: () => frappeCall("app_ui.api.get_public_firm_data", {}, "GET").then(syncCsrf),
+  getSlotAvailability: (date) => frappeCall("app_ui.api.get_slot_availability", { date }, "GET"),
   bookConsultation: (payload) => frappeCall("app_ui.api.book_consultation", payload, "POST"),
   portalLogin: (usr, pwd) => frappeCall("app_ui.api.portal_login", { usr, pwd }, "POST").then(syncCsrf),
   portalLogout: () =>
@@ -80,3 +81,4 @@ export const api = {
   updateConsultationStatus: (payload) =>
     frappeCall("app_ui.api.update_consultation_status", payload, "POST"),
 };
+

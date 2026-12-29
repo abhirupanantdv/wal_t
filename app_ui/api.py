@@ -121,6 +121,38 @@ def get_public_firm_data():
 	}
 
 
+
+def _get_booked_slots_for_date(date: str) -> set[str]:
+	rows = frappe.db.sql(
+		"""
+		SELECT
+			COALESCE(NULLIF(confirmed_slot, ''), preferred_slot) AS slot_val
+		FROM `tabLaw Consultation`
+		WHERE status IN ('Pending Review', 'Accepted', 'Rescheduled')
+		  AND COALESCE(confirmed_date, preferred_date) = %s
+		""",
+		(date,),
+		as_dict=True,
+	)
+	return {r["slot_val"] for r in rows if r.get("slot_val")}
+
+
+@frappe.whitelist(allow_guest=True)
+def get_slot_availability(date: str):
+	if not date:
+		frappe.throw(_("Date is required."))
+	booked = _get_booked_slots_for_date(date)
+	slots = [
+		{
+			"slot": s,
+			"available": s not in booked,
+			"status": "Booked" if s in booked else "Available",
+		}
+		for s in TIME_SLOTS
+	]
+	return {"date": date, "slots": slots}
+
+
 @frappe.whitelist(allow_guest=True)
 def book_consultation(
 	client_name: str,
@@ -144,6 +176,9 @@ def book_consultation(
 
 	if not frappe.db.exists("Law Practice Area", practice_area):
 		frappe.throw(_("Selected Practice Area does not exist."))
+
+	if preferred_slot in _get_booked_slots_for_date(preferred_date):
+		frappe.throw(_("The {0} slot on {1} is already booked. Please choose another available slot.").format(preferred_slot, preferred_date))
 
 	user_account = frappe.session.user if frappe.session.user != "Guest" else None
 

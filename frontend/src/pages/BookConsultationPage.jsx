@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from "react";
+﻿import React, { useEffect, useState } from "react";
 import { useSearchParams, Link } from "react-router-dom";
-import { Calendar, CheckCircle2, AlertCircle, IndianRupee, ArrowRight } from "lucide-react";
+import { Calendar, CheckCircle2, AlertCircle, IndianRupee, ArrowRight, Clock } from "lucide-react";
 import { api } from "../api";
 
 export default function BookConsultationPage({ firmData, session }) {
@@ -27,6 +27,9 @@ export default function BookConsultationPage({ firmData, session }) {
     matter_summary: "",
   });
 
+  const [slots, setSlots] = useState([]);
+  const [loadingSlots, setLoadingSlots] = useState(false);
+
   useEffect(() => {
     const qp = searchParams.get("practice");
     if (qp) {
@@ -35,6 +38,26 @@ export default function BookConsultationPage({ firmData, session }) {
       setForm((f) => ({ ...f, practice_area: practiceAreas[0].name }));
     }
   }, [searchParams, practiceAreas.length]);
+
+  useEffect(() => {
+    if (!form.preferred_date) return;
+    setLoadingSlots(true);
+    api
+      .getSlotAvailability(form.preferred_date)
+      .then((res) => {
+        const list = res?.slots || [];
+        setSlots(list);
+        const current = list.find((s) => s.slot === form.preferred_slot);
+        if (!current || !current.available) {
+          const firstAvail = list.find((s) => s.available);
+          if (firstAvail) {
+            setForm((f) => ({ ...f, preferred_slot: firstAvail.slot }));
+          }
+        }
+      })
+      .catch(() => {})
+      .finally(() => setLoadingSlots(false));
+  }, [form.preferred_date]);
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -116,7 +139,7 @@ export default function BookConsultationPage({ firmData, session }) {
           Book a Legal Consultation
         </h1>
         <p className="mt-2 text-sm text-slate-600 max-w-2xl">
-          Open to prospective guests and portal clients. Once submitted, an authorized Dropper advocate will review and accept or propose a confirmed IST slot.
+          Open to prospective guests and portal clients. Choose an available IST slot below; once submitted, an authorized Dropper advocate will review and confirm.
         </p>
       </div>
 
@@ -242,44 +265,78 @@ export default function BookConsultationPage({ firmData, session }) {
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">Preferred IST Slot</label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">Urgency</label>
               <select
-                value={form.preferred_slot}
-                onChange={(e) => setForm({ ...form, preferred_slot: e.target.value })}
+                value={form.urgency}
+                onChange={(e) => setForm({ ...form, urgency: e.target.value })}
                 className="w-full rounded-lg border border-stone-300 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:border-[#0B162C]"
               >
-                {(options.time_slots || []).map((s) => (
-                  <option key={s} value={s}>{s}</option>
+                {(options.urgencies || []).map((u) => (
+                  <option key={u} value={u}>{u}</option>
                 ))}
               </select>
             </div>
           </div>
 
+          <div className="pt-2 border-t border-stone-100">
+            <div className="flex items-center justify-between mb-2">
+              <label className="block text-xs font-semibold text-slate-700">
+                Available IST Slots for {form.preferred_date} *
+              </label>
+              {loadingSlots && <span className="text-[11px] text-slate-400">Checking availability...</span>}
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              {(slots.length > 0
+                ? slots
+                : (options.time_slots || []).map((s) => ({ slot: s, available: true, status: "Available" }))
+              ).map((item) => {
+                const selected = form.preferred_slot === item.slot && item.available;
+                return (
+                  <button
+                    key={item.slot}
+                    type="button"
+                    disabled={!item.available}
+                    onClick={() => setForm({ ...form, preferred_slot: item.slot })}
+                    className={`flex items-center justify-between px-3 py-2.5 rounded-lg border text-xs font-medium transition ${
+                      !item.available
+                        ? "bg-stone-100 border-stone-200 text-stone-400 cursor-not-allowed line-through"
+                        : selected
+                        ? "bg-[#0B162C] border-[#0B162C] text-white cursor-pointer"
+                        : "bg-white border-stone-300 text-[#0B162C] hover:border-[#C59B43] cursor-pointer"
+                    }`}
+                  >
+                    <span className="inline-flex items-center gap-1.5">
+                      <Clock className="w-3.5 h-3.5" />
+                      {item.slot}
+                    </span>
+                    <span
+                      className={`text-[10px] px-1.5 py-0.5 rounded ${
+                        !item.available
+                          ? "bg-red-50 text-red-600"
+                          : selected
+                          ? "bg-[#C59B43] text-[#0B162C] font-semibold"
+                          : "bg-emerald-50 text-emerald-700"
+                      }`}
+                    >
+                      {item.status}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           <div className="space-y-4 pt-2 border-t border-stone-100">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div className="sm:col-span-2">
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">Matter Subject *</label>
-                <input
-                  type="text"
-                  required
-                  value={form.matter_title}
-                  onChange={(e) => setForm({ ...form, matter_title: e.target.value })}
-                  placeholder="e.g. Founders Agreement / NCLT Section 7 Notice"
-                  className="w-full rounded-lg border border-stone-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#0B162C]"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">Urgency</label>
-                <select
-                  value={form.urgency}
-                  onChange={(e) => setForm({ ...form, urgency: e.target.value })}
-                  className="w-full rounded-lg border border-stone-300 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:border-[#0B162C]"
-                >
-                  {(options.urgencies || []).map((u) => (
-                    <option key={u} value={u}>{u}</option>
-                  ))}
-                </select>
-              </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">Matter Subject *</label>
+              <input
+                type="text"
+                required
+                value={form.matter_title}
+                onChange={(e) => setForm({ ...form, matter_title: e.target.value })}
+                placeholder="e.g. Founders Agreement / NCLT Section 7 Notice"
+                className="w-full rounded-lg border border-stone-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#0B162C]"
+              />
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1.5">Brief Facts / Legal Query *</label>
@@ -296,7 +353,7 @@ export default function BookConsultationPage({ firmData, session }) {
 
           <button
             type="submit"
-            disabled={submitting}
+            disabled={submitting || (slots.length > 0 && !slots.some((s) => s.available))}
             className="w-full py-3.5 rounded-lg bg-[#0B162C] text-white font-semibold text-sm hover:bg-[#17284a] disabled:opacity-60 transition cursor-pointer"
           >
             {submitting ? "Submitting Request..." : "Submit Consultation Request"}
@@ -339,3 +396,4 @@ export default function BookConsultationPage({ firmData, session }) {
     </div>
   );
 }
+EOF
