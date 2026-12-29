@@ -6,6 +6,15 @@
   --bg-muted: #efece4;
   --bg-dark: #0b162c;
   --bg-dark-alt: #081020;
+  --header-bg: #0b162c;
+  --header-text: #ffffff;
+  --hero-bg: #0b162c;
+  --hero-text: #ffffff;
+  --hero-subtext: #cbd5e1;
+  --footer-bg: #0b162c;
+  --footer-text: #cbd5e1;
+  --btn-bg: #c59b43;
+  --btn-text: #0b162c;
   --accent: #c59b43;
   --accent-hover: #d6ad55;
   --accent-text: #0b162c;

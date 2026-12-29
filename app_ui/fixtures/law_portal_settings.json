@@ -1,6 +1,6 @@
 [
  {
-  "active_theme": "Sovereign Navy & Gold",
+  "active_theme": "Alabaster Light & Navy",
   "available_time_slots": "10:30 AM IST\n12:00 PM IST\n03:00 PM IST\n04:30 PM IST\n06:00 PM IST",
   "bci_disclaimer_points": "Under the rules of the Bar Council of India, advocates and law firms are prohibited from soliciting work or advertising.\nBy clicking 'I Agree & Proceed', the visitor acknowledges that there has been no advertisement, personal communication, solicitation, invitation, or inducement of any sort whatsoever from the firm or its members.\nThe visitor wishes to gain more information about the firm, its practice areas, and its advocates solely for their own information and use.\nInformation provided on this website does not constitute legal advice and does not create an attorney-client relationship.",
   "bci_disclaimer_title": "Bar Council of India — Disclaimer & Confirmation",
@@ -12,8 +12,11 @@
   "hero_badge": "Indian Corporate, Litigation & Regulatory Practice",
   "hero_headline": "Principled Counsel for Complex Indian Law & Commerce.",
   "hero_subheadline": "Advising promoters, multinational enterprises, startups, and individuals across Corporate M&A, Supreme Court & High Court Litigation, IBC Insolvency, IPR, and GST/Taxation—with direct consultation scheduling and transparent chamber coordination.",
-  "modified": "2026-12-29 18:16:13.808262",
+  "insights_heading": "Indian Legal Briefings & Regulatory Updates",
+  "legal_insights": "DPDP Act 2023 Compliance | Privacy & TMT | Structuring consent notices, cross-border data transfers, and Data Fiduciary readiness for Indian enterprises.\nIBC Section 7 & 9 Thresholds | Insolvency & NCLT | Strategic pre-litigation demand notices, CIRP representation, and resolution applicant bids before NCLT benches.\nFEMA ODI & Startup Cap Tables | Corporate & M&A | Navigating RBI FC-GPR filings, SHA investor rights, and ESOP trusts for growth-stage companies.\nSection 9 & 11 Arbitration Relief | Dispute Resolution | Securing urgent interim injunctions and institutional arbitrator appointments under the Arbitration & Conciliation Act, 1996.",
+  "modified": "2026-12-29 19:28:20.768177",
   "name": "Law Portal Settings",
+  "show_all_sections_on_home": 1,
   "slot_duration_label": "45-60 mins"
  }
 ]

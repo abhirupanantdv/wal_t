@@ -6,6 +6,7 @@
  "field_order": [
   "company",
   "active_theme",
+  "show_all_sections_on_home",
   "column_break_brand",
   "firm_tagline",
   "slot_duration_label",
@@ -13,6 +14,9 @@
   "hero_badge",
   "hero_headline",
   "hero_subheadline",
+  "section_insights",
+  "insights_heading",
+  "legal_insights",
   "section_disclaimer",
   "enable_guest_disclaimer",
   "bci_disclaimer_title",
@@ -31,13 +35,19 @@
    "reqd": 1
   },
   {
-   "default": "Sovereign Navy & Gold",
+   "default": "Alabaster Light & Navy",
    "fieldname": "active_theme",
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Website & Portal Theme",
-   "options": "Sovereign Navy & Gold\nJudicial Emerald & Parchment\nSupreme Charcoal & Crimson\nRoyal Indigo & Silver\nHeritage Teak & Ivory",
+   "options": "Alabaster Light & Navy\nPure Daylight & Slate\nSovereign Navy & Gold\nJudicial Emerald & Parchment\nSupreme Charcoal & Crimson\nRoyal Indigo & Silver\nHeritage Teak & Ivory",
    "reqd": 1
+  },
+  {
+   "default": "1",
+   "fieldname": "show_all_sections_on_home",
+   "fieldtype": "Check",
+   "label": "Show Full Firm Content on Home Screen"
   },
   {
    "fieldname": "column_break_brand",
@@ -79,6 +89,23 @@
    "label": "Hero Subheadline"
   },
   {
+   "fieldname": "section_insights",
+   "fieldtype": "Section Break",
+   "label": "Indian Legal Briefings & Insights"
+  },
+  {
+   "default": "Indian Legal Briefings & Regulatory Updates",
+   "fieldname": "insights_heading",
+   "fieldtype": "Data",
+   "label": "Insights Section Heading"
+  },
+  {
+   "default": "DPDP Act 2023 Compliance | Privacy & TMT | Structuring consent notices, cross-border data transfers, and Data Fiduciary readiness for Indian enterprises.\nIBC Section 7 & 9 Thresholds | Insolvency & NCLT | Strategic pre-litigation demand notices, CIRP representation, and resolution applicant bids before NCLT benches.\nFEMA ODI & Startup Cap Tables | Corporate & M&A | Navigating RBI FC-GPR filings, SHA investor rights, and ESOP trusts for growth-stage companies.\nSection 9 & 11 Arbitration Relief | Dispute Resolution | Securing urgent interim injunctions and institutional arbitrator appointments under the Arbitration & Conciliation Act, 1996.",
+   "fieldname": "legal_insights",
+   "fieldtype": "Text",
+   "label": "Legal Briefings (Format: Title | Practice | Summary per line)"
+  },
+  {
    "fieldname": "section_disclaimer",
    "fieldtype": "Section Break",
    "label": "Bar Council of India Guest Disclaimer Gate"
@@ -96,7 +123,7 @@
    "label": "Disclaimer Title"
   },
   {
-   "default": "Under the rules of the Bar Council of India, advocates and law firms are prohibited from soliciting work or advertising.\nBy clicking 'I Agree & Proceed', the visitor acknowledges that there has been no advertisement, personal communication, solicitation, invitation, or inducement of any sort whatsoever from the firm or its members.\nThe visitor wishes to gain more information about the firm, its practice areas, and its advocates solely for their own information and use.\nInformation provided on this website does not constitute legal advice and does not create an attorney-client relationship.",
+   "default": "Under the rules of the Bar Council of India, advocates and law firms are prohibited from soliciting work or advertising.\nBy clicking 'I Agree & Proceed', the visitor acknowledges that there has been no advertisement, personal communication, solicitation, invitation, or inducement of any sort whatsoever from the firm or its members.\nThe visitor wishes to gain more information about the firm, its practice areas, and its chambers solely for their own information and use.\nInformation provided on this website does not constitute legal advice and does not create an attorney-client relationship.",
    "fieldname": "bci_disclaimer_points",
    "fieldtype": "Text",
    "label": "Disclaimer Clauses (One per line)"
@@ -116,7 +143,7 @@
  "index_web_pages_for_search": 0,
  "issingle": 1,
  "links": [],
- "modified": "2026-12-29 18:15:00.000000",
+ "modified": "2026-12-29 19:26:00.000000",
  "modified_by": "Administrator",
  "module": "App Ui",
  "name": "Law Portal Settings",

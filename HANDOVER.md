@@ -51,6 +51,12 @@
    - **Email Conversation & Acceptance Flow**:
      - Guest booking (`/book`), guest tracker/replies (`/track` using Reference ID + Email), and Advocate Workbench actions (`Accept & Email`, `Reschedule`, `Complete`, `Decline`, `Email Thread`) use ERPNext's configured system `Email Account` (`Communication` + `frappe.sendmail`) with sanitized HTML.
 
+
+6. **Light Themes & Expanded Single-Screen Content**:
+   - Added two light-mode themes (`Alabaster Light & Navy` as default, and `Pure Daylight & Slate`) alongside the 5 dark-header themes in **`Law Portal Settings`** (`active_theme`).
+   - Added full light/dark CSS token support (`--header-bg`, `--header-text`, `--hero-bg`, `--hero-text`, `--hero-subtext`, `--footer-bg`, `--footer-text`, `--btn-bg`, `--btn-text`).
+   - Expanded the main screen (`HomePage`) with Consultation Modes (`Video Conference`, `In-Person (Chambers)`, `Telephone Call`) and Desk-editable **Indian Legal Briefings & Regulatory Updates** (`insights_heading`, `legal_insights`, `show_all_sections_on_home`).
+
 ---
 
 ## 2. Access & Credentials Reference

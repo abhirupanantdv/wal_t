@@ -248,6 +248,17 @@ def seed_portal_settings():
 		settings.available_time_slots = "10:30 AM IST\n12:00 PM IST\n03:00 PM IST\n04:30 PM IST\n06:00 PM IST"
 	if not settings.slot_duration_label:
 		settings.slot_duration_label = "45-60 mins"
+	if settings.show_all_sections_on_home is None:
+		settings.show_all_sections_on_home = 1
+	if not settings.insights_heading:
+		settings.insights_heading = "Indian Legal Briefings & Regulatory Updates"
+	if not settings.legal_insights:
+		settings.legal_insights = (
+			"DPDP Act 2023 Compliance | Privacy & TMT | Structuring consent notices, cross-border data transfers, and Data Fiduciary readiness for Indian enterprises.\n"
+			"IBC Section 7 & 9 Thresholds | Insolvency & NCLT | Strategic pre-litigation demand notices, CIRP representation, and resolution applicant bids before NCLT benches.\n"
+			"FEMA ODI & Startup Cap Tables | Corporate & M&A | Navigating RBI FC-GPR filings, SHA investor rights, and ESOP trusts for growth-stage companies.\n"
+			"Section 9 & 11 Arbitration Relief | Dispute Resolution | Securing urgent interim injunctions and institutional arbitrator appointments under the Arbitration & Conciliation Act, 1996."
+		)
 	settings.save(ignore_permissions=True)
 
 

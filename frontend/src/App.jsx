@@ -25,23 +25,36 @@ export default function App() {
       .catch(() => {});
   }, []);
 
-  // Apply dynamic theme from Law Portal Settings across entire UI
   useEffect(() => {
     const theme = firmData?.settings?.theme;
     if (!theme) return;
     const root = document.documentElement;
-    root.style.setProperty("--bg-primary", theme.bg_primary);
-    root.style.setProperty("--bg-surface", theme.bg_surface);
-    root.style.setProperty("--bg-muted", theme.bg_muted);
-    root.style.setProperty("--bg-dark", theme.bg_dark);
-    root.style.setProperty("--bg-dark-alt", theme.bg_dark_alt);
-    root.style.setProperty("--accent", theme.accent);
-    root.style.setProperty("--accent-hover", theme.accent_hover);
-    root.style.setProperty("--accent-text", theme.accent_text);
-    root.style.setProperty("--accent-muted", theme.accent_muted);
-    root.style.setProperty("--text-main", theme.text_main);
-    root.style.setProperty("--text-muted", theme.text_muted);
-    root.style.setProperty("--border-color", theme.border_color);
+    const vars = {
+      "--bg-primary": theme.bg_primary,
+      "--bg-surface": theme.bg_surface,
+      "--bg-muted": theme.bg_muted,
+      "--bg-dark": theme.bg_dark,
+      "--bg-dark-alt": theme.bg_dark_alt,
+      "--header-bg": theme.header_bg || theme.bg_dark,
+      "--header-text": theme.header_text || "#FFFFFF",
+      "--hero-bg": theme.hero_bg || theme.bg_dark,
+      "--hero-text": theme.hero_text || "#FFFFFF",
+      "--hero-subtext": theme.hero_subtext || "#CBD5E1",
+      "--footer-bg": theme.footer_bg || theme.bg_dark,
+      "--footer-text": theme.footer_text || "#CBD5E1",
+      "--btn-bg": theme.btn_bg || theme.accent,
+      "--btn-text": theme.btn_text || theme.accent_text,
+      "--accent": theme.accent,
+      "--accent-hover": theme.accent_hover,
+      "--accent-text": theme.accent_text,
+      "--accent-muted": theme.accent_muted,
+      "--text-main": theme.text_main,
+      "--text-muted": theme.text_muted,
+      "--border-color": theme.border_color,
+    };
+    Object.entries(vars).forEach(([k, v]) => {
+      if (v) root.style.setProperty(k, v);
+    });
   }, [firmData?.settings?.theme]);
 
   return (
