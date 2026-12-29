@@ -47,7 +47,6 @@ export default function PortalDashboardPage({ firmData, onSessionChange }) {
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
 
-  // Email conversation modal state
   const [threadDoc, setThreadDoc] = useState(null);
   const [threadMsgs, setThreadMsgs] = useState([]);
   const [loadingThread, setLoadingThread] = useState(false);
@@ -112,17 +111,6 @@ export default function PortalDashboardPage({ firmData, onSessionChange }) {
     }
   };
 
-  const handleClientCancel = async (doc) => {
-    if (!window.confirm(`Cancel consultation ${doc.name}?`)) return;
-    try {
-      const res = await api.updateConsultationStatus({ name: doc.name, action: "cancel" });
-      setNotice(`Consultation ${doc.name} cancelled. Email status: ${res.email_delivery || "Logged"}.`);
-      await loadConsultations();
-    } catch (err) {
-      setError(err.message || "Could not cancel consultation.");
-    }
-  };
-
   const openThread = async (doc) => {
     setThreadDoc(doc);
     setThreadMsgs([]);
@@ -158,7 +146,6 @@ export default function PortalDashboardPage({ firmData, onSessionChange }) {
   const consultations = data?.consultations || [];
   const advocates = data?.advocates || [];
   const emailSetup = data?.email_setup;
-  const isAdvocate = Boolean(session?.is_advocate);
 
   const counts = consultations.reduce(
     (acc, c) => {
@@ -173,36 +160,38 @@ export default function PortalDashboardPage({ firmData, onSessionChange }) {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#9A7426]">
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--accent-muted)" }}>
             <UserCheck className="w-3.5 h-3.5" />
-            {isAdvocate ? "Dropper Advocate Workbench" : "Dropper Client Portal"}
+            {firmData?.firm?.name || "Dropper"} Counsel Workbench
           </span>
-          <h1 className="mt-1 text-3xl font-bold text-[#0B162C]">
-            Welcome, {session?.full_name || "Portal User"}
+          <h1 className="mt-1 text-3xl font-bold" style={{ color: "var(--bg-dark)" }}>
+            Welcome, {session?.full_name || "Counsel"}
           </h1>
-          <p className="text-xs text-slate-500 mt-1">
+          <p className="text-xs mt-1" style={{ color: "var(--text-muted)" }}>
             Signed in as {session?.user}
-            {session?.role_profile ? ` • Profile: ${session.role_profile}` : ""}
+            {session?.role_profile ? ` • ${session.role_profile}` : ""}
           </p>
         </div>
 
         <div className="flex items-center gap-3">
           <button
             onClick={loadConsultations}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-stone-300 bg-white text-sm text-slate-700 hover:bg-stone-50 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border text-sm cursor-pointer"
+            style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border-color)", color: "var(--text-main)" }}
           >
             <RefreshCw className="w-4 h-4" /> Refresh
           </button>
           <Link
             to="/book"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0B162C] text-white text-sm font-semibold hover:bg-[#17284a]"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-white text-sm font-semibold"
+            style={{ backgroundColor: "var(--bg-dark)" }}
           >
-            <Plus className="w-4 h-4 text-[#C59B43]" /> Book Consultation
+            <Plus className="w-4 h-4" style={{ color: "var(--accent)" }} /> New Booking
           </Link>
         </div>
       </div>
 
-      {isAdvocate && emailSetup && (
+      {emailSetup && (
         <div
           className={`flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-xl border text-xs ${
             emailSetup.outgoing_configured
@@ -219,23 +208,15 @@ export default function PortalDashboardPage({ firmData, onSessionChange }) {
             <span>
               {emailSetup.outgoing_configured ? (
                 <>
-                  System Email active: <strong>{emailSetup.sender_email}</strong> — Accepts &amp; replies are delivered automatically via SMTP and logged on each consultation.
+                  System Email active: <strong>{emailSetup.sender_email}</strong> — Acceptances and replies are delivered automatically.
                 </>
               ) : (
                 <>
-                  No outgoing ERPNext Email Account configured yet. Emails are logged in the consultation thread; configure SMTP in ERPNext to send externally.
+                  Outgoing mail server is not configured yet. Messages are saved in each consultation&apos;s email thread; contact your administrator to enable SMTP delivery.
                 </>
               )}
             </span>
           </div>
-          {!emailSetup.outgoing_configured && (
-            <a
-              href="/app/email-account"
-              className="font-semibold underline text-[#0B162C] hover:text-[#9A7426]"
-            >
-              Configure Email Account →
-            </a>
-          )}
         </div>
       )}
 
@@ -251,14 +232,20 @@ export default function PortalDashboardPage({ firmData, onSessionChange }) {
       {/* KPIs */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {[
-          { label: "Total Shown", value: counts.total || 0, color: "text-[#0B162C]" },
-          { label: "Pending Review", value: counts["Pending Review"] || 0, color: "text-amber-700" },
-          { label: "Accepted", value: counts["Accepted"] || 0, color: "text-emerald-700" },
-          { label: "Completed", value: counts["Completed"] || 0, color: "text-slate-700" },
+          { label: "Total Shown", value: counts.total || 0, color: "var(--bg-dark)" },
+          { label: "Pending Review", value: counts["Pending Review"] || 0, color: "#B45309" },
+          { label: "Accepted", value: counts["Accepted"] || 0, color: "#047857" },
+          { label: "Completed", value: counts["Completed"] || 0, color: "#334155" },
         ].map((kpi) => (
-          <div key={kpi.label} className="bg-white border border-stone-200 rounded-xl p-4">
-            <div className="text-xs text-slate-500">{kpi.label}</div>
-            <div className={`mt-1 font-serif-display text-3xl font-bold ${kpi.color}`}>{kpi.value}</div>
+          <div
+            key={kpi.label}
+            className="border rounded-xl p-4"
+            style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border-color)" }}
+          >
+            <div className="text-xs" style={{ color: "var(--text-muted)" }}>{kpi.label}</div>
+            <div className="mt-1 font-serif-display text-3xl font-bold" style={{ color: kpi.color }}>
+              {kpi.value}
+            </div>
           </div>
         ))}
       </div>
@@ -270,11 +257,12 @@ export default function PortalDashboardPage({ firmData, onSessionChange }) {
             <button
               key={tab}
               onClick={() => setStatusFilter(tab)}
-              className={`px-3 py-1.5 rounded-full text-xs font-medium transition cursor-pointer ${
+              className="px-3 py-1.5 rounded-full text-xs font-medium transition cursor-pointer border"
+              style={
                 statusFilter === tab
-                  ? "bg-[#0B162C] text-white"
-                  : "bg-white border border-stone-200 text-slate-700 hover:border-[#C59B43]"
-              }`}
+                  ? { backgroundColor: "var(--bg-dark)", color: "#FFFFFF", borderColor: "var(--bg-dark)" }
+                  : { backgroundColor: "var(--bg-surface)", color: "var(--text-main)", borderColor: "var(--border-color)" }
+              }
             >
               {tab}
             </button>
@@ -288,7 +276,7 @@ export default function PortalDashboardPage({ firmData, onSessionChange }) {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search ID, client, matter..."
-            className="w-full pl-9 pr-3.5 py-2 rounded-lg border border-stone-300 bg-white text-sm focus:outline-none focus:border-[#0B162C]"
+            className="w-full pl-9 pr-3.5 py-2 rounded-lg border border-stone-300 bg-white text-sm focus:outline-none"
           />
         </div>
       </div>
@@ -299,27 +287,25 @@ export default function PortalDashboardPage({ firmData, onSessionChange }) {
 
       {/* List */}
       {loading ? (
-        <div className="bg-white border border-stone-200 rounded-xl p-12 text-center text-sm text-slate-500">
+        <div className="border rounded-xl p-12 text-center text-sm" style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border-color)", color: "var(--text-muted)" }}>
           Loading consultations...
         </div>
       ) : consultations.length === 0 ? (
-        <div className="bg-white border border-stone-200 rounded-xl p-12 text-center">
-          <p className="text-slate-600 text-sm">No consultations found for this filter.</p>
-          <Link
-            to="/book"
-            className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0B162C] text-white text-sm font-semibold"
-          >
-            Book a Consultation
-          </Link>
+        <div className="border rounded-xl p-12 text-center" style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border-color)" }}>
+          <p className="text-sm" style={{ color: "var(--text-muted)" }}>No consultations found for this filter.</p>
         </div>
       ) : (
         <div className="space-y-4">
           {consultations.map((c) => (
-            <div key={c.name} className="bg-white border border-stone-200 rounded-xl p-5 sm:p-6 shadow-xs">
+            <div
+              key={c.name}
+              className="border rounded-xl p-5 sm:p-6 shadow-xs"
+              style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border-color)" }}
+            >
               <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
                 <div className="space-y-2 flex-1">
                   <div className="flex flex-wrap items-center gap-2.5">
-                    <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-stone-100 text-[#0B162C]">
+                    <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-stone-100" style={{ color: "var(--bg-dark)" }}>
                       {c.name}
                     </span>
                     <span
@@ -330,59 +316,62 @@ export default function PortalDashboardPage({ firmData, onSessionChange }) {
                       {c.status}
                     </span>
                     <span className="text-xs text-slate-500">• {c.practice_area}</span>
-                    <span className="text-xs font-medium text-[#9A7426]">• {c.urgency}</span>
+                    <span className="text-xs font-medium" style={{ color: "var(--accent-muted)" }}>• {c.urgency}</span>
                   </div>
 
-                  <h3 className="text-lg font-bold text-[#0B162C]">{c.matter_title}</h3>
-                  <p className="text-sm text-slate-600 leading-relaxed">{c.matter_summary}</p>
+                  <h3 className="text-lg font-bold" style={{ color: "var(--bg-dark)" }}>{c.matter_title}</h3>
+                  <p className="text-sm leading-relaxed" style={{ color: "var(--text-muted)" }}>{c.matter_summary}</p>
 
-                  <div className="pt-2 grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs text-slate-600">
+                  <div className="pt-2 grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs" style={{ color: "var(--text-muted)" }}>
                     <div>
-                      <strong className="text-[#0B162C]">Client:</strong> {c.client_name}
+                      <strong style={{ color: "var(--bg-dark)" }}>Client:</strong> {c.client_name}
                       {c.organization ? ` (${c.organization})` : ""}
                     </div>
                     <div>
-                      <strong className="text-[#0B162C]">Contact:</strong> {c.client_email} • {c.client_phone}
+                      <strong style={{ color: "var(--bg-dark)" }}>Contact:</strong> {c.client_email} • {c.client_phone}
                     </div>
                     <div>
-                      <strong className="text-[#0B162C]">Forum / Mode:</strong> {c.jurisdiction} • {c.consultation_mode}
+                      <strong style={{ color: "var(--bg-dark)" }}>Forum / Mode:</strong> {c.jurisdiction} • {c.consultation_mode}
                     </div>
                     <div>
-                      <strong className="text-[#0B162C]">Requested:</strong> {c.preferred_date} ({c.preferred_slot})
+                      <strong style={{ color: "var(--bg-dark)" }}>Requested:</strong> {c.preferred_date} ({c.preferred_slot})
                     </div>
                     <div>
-                      <strong className="text-[#0B162C]">Confirmed:</strong>{" "}
+                      <strong style={{ color: "var(--bg-dark)" }}>Confirmed:</strong>{" "}
                       {c.confirmed_date ? `${c.confirmed_date} (${c.confirmed_slot})` : "Awaiting confirmation"}
                     </div>
                     <div>
-                      <strong className="text-[#0B162C]">Fee:</strong> ₹{Number(c.fee_inr || 0).toLocaleString("en-IN")}
+                      <strong style={{ color: "var(--bg-dark)" }}>Fee:</strong> ₹{Number(c.fee_inr || 0).toLocaleString("en-IN")}
                     </div>
                   </div>
 
                   {(c.assigned_advocate_name || c.meeting_link || c.client_remarks || c.advocate_notes) && (
-                    <div className="mt-3 p-3.5 rounded-lg bg-[#FAF8F4] border border-stone-200 space-y-1.5 text-xs">
+                    <div
+                      className="mt-3 p-3.5 rounded-lg border space-y-1.5 text-xs"
+                      style={{ backgroundColor: "var(--bg-primary)", borderColor: "var(--border-color)" }}
+                    >
                       {c.assigned_advocate_name && (
                         <div>
-                          <strong className="text-[#0B162C]">Assigned Counsel:</strong> {c.assigned_advocate_name}
+                          <strong style={{ color: "var(--bg-dark)" }}>Assigned Counsel:</strong> {c.assigned_advocate_name}
                         </div>
                       )}
                       {c.meeting_link && (
                         <div className="flex items-center gap-1.5">
-                          <Video className="w-3.5 h-3.5 text-[#9A7426]" />
-                          <strong className="text-[#0B162C]">Connection / Chambers:</strong> {c.meeting_link}
+                          <Video className="w-3.5 h-3.5" style={{ color: "var(--accent-muted)" }} />
+                          <strong style={{ color: "var(--bg-dark)" }}>Connection / Chambers:</strong> {c.meeting_link}
                         </div>
                       )}
                       {c.client_remarks && (
                         <div className="flex items-start gap-1.5">
-                          <FileText className="w-3.5 h-3.5 text-[#9A7426] mt-0.5" />
+                          <FileText className="w-3.5 h-3.5 mt-0.5" style={{ color: "var(--accent-muted)" }} />
                           <span>
-                            <strong className="text-[#0B162C]">Remarks:</strong> {c.client_remarks}
+                            <strong style={{ color: "var(--bg-dark)" }}>Remarks:</strong> {c.client_remarks}
                           </span>
                         </div>
                       )}
-                      {isAdvocate && c.advocate_notes && (
-                        <div className="text-slate-600 pt-1 border-t border-stone-200">
-                          <strong className="text-[#0B162C]">Internal Advocate Notes:</strong> {c.advocate_notes}
+                      {c.advocate_notes && (
+                        <div className="pt-1 border-t" style={{ borderColor: "var(--border-color)", color: "var(--text-muted)" }}>
+                          <strong style={{ color: "var(--bg-dark)" }}>Internal Advocate Notes:</strong> {c.advocate_notes}
                         </div>
                       )}
                     </div>
@@ -393,47 +382,35 @@ export default function PortalDashboardPage({ firmData, onSessionChange }) {
                 <div className="flex flex-wrap lg:flex-col gap-2 shrink-0">
                   <button
                     onClick={() => openThread(c)}
-                    className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0B162C] text-white text-xs font-semibold hover:bg-[#17284a] cursor-pointer"
+                    className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-white text-xs font-semibold cursor-pointer"
+                    style={{ backgroundColor: "var(--bg-dark)" }}
                   >
-                    <Mail className="w-3.5 h-3.5 text-[#C59B43]" /> Email Thread
+                    <Mail className="w-3.5 h-3.5" style={{ color: "var(--accent)" }} /> Email Thread
                   </button>
-                  {isAdvocate ? (
-                    <>
-                      <button
-                        onClick={() => openActionModal(c, "accept")}
-                        className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-700 text-white text-xs font-semibold hover:bg-emerald-800 cursor-pointer"
-                      >
-                        <CheckCircle2 className="w-3.5 h-3.5" /> Accept &amp; Email
-                      </button>
-                      <button
-                        onClick={() => openActionModal(c, "reschedule")}
-                        className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-sky-700 text-white text-xs font-semibold hover:bg-sky-800 cursor-pointer"
-                      >
-                        <CalendarClock className="w-3.5 h-3.5" /> Reschedule
-                      </button>
-                      <button
-                        onClick={() => openActionModal(c, "complete")}
-                        className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg border border-stone-300 bg-white text-slate-700 text-xs font-semibold hover:bg-stone-50 cursor-pointer"
-                      >
-                        <Clock className="w-3.5 h-3.5" /> Complete
-                      </button>
-                      <button
-                        onClick={() => openActionModal(c, "decline")}
-                        className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg border border-red-200 bg-red-50 text-red-700 text-xs font-semibold hover:bg-red-100 cursor-pointer"
-                      >
-                        <XCircle className="w-3.5 h-3.5" /> Decline
-                      </button>
-                    </>
-                  ) : (
-                    ["Pending Review", "Accepted", "Rescheduled"].includes(c.status) && (
-                      <button
-                        onClick={() => handleClientCancel(c)}
-                        className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg border border-red-200 bg-red-50 text-red-700 text-xs font-semibold hover:bg-red-100 cursor-pointer"
-                      >
-                        <XCircle className="w-3.5 h-3.5" /> Cancel Booking
-                      </button>
-                    )
-                  )}
+                  <button
+                    onClick={() => openActionModal(c, "accept")}
+                    className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-700 text-white text-xs font-semibold hover:bg-emerald-800 cursor-pointer"
+                  >
+                    <CheckCircle2 className="w-3.5 h-3.5" /> Accept &amp; Email
+                  </button>
+                  <button
+                    onClick={() => openActionModal(c, "reschedule")}
+                    className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-sky-700 text-white text-xs font-semibold hover:bg-sky-800 cursor-pointer"
+                  >
+                    <CalendarClock className="w-3.5 h-3.5" /> Reschedule
+                  </button>
+                  <button
+                    onClick={() => openActionModal(c, "complete")}
+                    className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg border border-stone-300 bg-white text-slate-700 text-xs font-semibold hover:bg-stone-50 cursor-pointer"
+                  >
+                    <Clock className="w-3.5 h-3.5" /> Complete
+                  </button>
+                  <button
+                    onClick={() => openActionModal(c, "decline")}
+                    className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg border border-red-200 bg-red-50 text-red-700 text-xs font-semibold hover:bg-red-100 cursor-pointer"
+                  >
+                    <XCircle className="w-3.5 h-3.5" /> Decline
+                  </button>
                 </div>
               </div>
             </div>
@@ -448,7 +425,7 @@ export default function PortalDashboardPage({ firmData, onSessionChange }) {
             <div className="flex items-center justify-between border-b border-stone-100 pb-3">
               <div>
                 <div className="text-xs font-mono text-slate-500">{activeDoc.name}</div>
-                <h2 className="text-xl font-bold text-[#0B162C] capitalize">
+                <h2 className="text-xl font-bold capitalize" style={{ color: "var(--bg-dark)" }}>
                   {modalAction} Consultation &amp; Notify Client
                 </h2>
               </div>
@@ -511,7 +488,7 @@ export default function PortalDashboardPage({ firmData, onSessionChange }) {
                   type="text"
                   value={modalForm.meeting_link}
                   onChange={(e) => setModalForm({ ...modalForm, meeting_link: e.target.value })}
-                  placeholder="https://meet.dropper.in/... or Connaught Place Chambers"
+                  placeholder="https://meet.dropper.in/... or New Delhi Chambers"
                   className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
                 />
               </div>
@@ -553,7 +530,8 @@ export default function PortalDashboardPage({ firmData, onSessionChange }) {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-5 py-2 rounded-lg bg-[#0B162C] text-white font-semibold text-sm hover:bg-[#17284a] disabled:opacity-60 cursor-pointer"
+                  className="px-5 py-2 rounded-lg text-white font-semibold text-sm disabled:opacity-60 cursor-pointer"
+                  style={{ backgroundColor: "var(--bg-dark)" }}
                 >
                   {saving ? "Saving & Sending Email..." : `Confirm ${modalAction} & Email`}
                 </button>
@@ -572,7 +550,7 @@ export default function PortalDashboardPage({ firmData, onSessionChange }) {
                 <div className="text-xs font-mono text-slate-500">
                   {threadDoc.name} • {threadDoc.client_email}
                 </div>
-                <h2 className="text-lg font-bold text-[#0B162C]">Email Conversation Thread</h2>
+                <h2 className="text-lg font-bold" style={{ color: "var(--bg-dark)" }}>Email Conversation Thread</h2>
               </div>
               <button
                 onClick={() => setThreadDoc(null)}
@@ -594,16 +572,21 @@ export default function PortalDashboardPage({ firmData, onSessionChange }) {
                     className={`p-3.5 rounded-xl border text-xs ${
                       msg.sent_or_received === "Received"
                         ? "bg-stone-50 border-stone-200 ml-4"
-                        : "bg-[#FAF8F4] border-[#C59B43]/30 mr-4"
+                        : "mr-4"
                     }`}
+                    style={
+                      msg.sent_or_received !== "Received"
+                        ? { backgroundColor: "var(--bg-primary)", borderColor: "var(--border-color)" }
+                        : undefined
+                    }
                   >
                     <div className="flex items-center justify-between gap-2 mb-1 text-[11px] text-slate-500">
-                      <span className="font-semibold text-[#0B162C]">
+                      <span className="font-semibold" style={{ color: "var(--bg-dark)" }}>
                         {msg.sender_full_name || msg.sender} ({msg.sent_or_received})
                       </span>
                       <span>{String(msg.creation).slice(0, 16)}</span>
                     </div>
-                    {msg.subject && <div className="font-semibold text-[#0B162C] mb-1">{msg.subject}</div>}
+                    {msg.subject && <div className="font-semibold mb-1" style={{ color: "var(--bg-dark)" }}>{msg.subject}</div>}
                     <div
                       className="text-slate-700 prose prose-xs max-w-none"
                       dangerouslySetInnerHTML={{ __html: msg.content }}
@@ -619,23 +602,20 @@ export default function PortalDashboardPage({ firmData, onSessionChange }) {
                 required
                 value={replyText}
                 onChange={(e) => setReplyText(e.target.value)}
-                placeholder={
-                  isAdvocate
-                    ? `Reply to ${threadDoc.client_email} via system email...`
-                    : "Send a reply to your assigned Dropper counsel..."
-                }
-                className="w-full rounded-lg border border-stone-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#0B162C]"
+                placeholder={`Reply to ${threadDoc.client_email} via system email...`}
+                className="w-full rounded-lg border border-stone-300 px-3.5 py-2.5 text-sm focus:outline-none"
               />
               <div className="flex items-center justify-between">
                 <span className="text-[11px] text-slate-500">
-                  Sent via: {emailSetup?.sender_email || "System Email (ERPNext Communication)"}
+                  Sent via: {emailSetup?.sender_email || "Firm System Email"}
                 </span>
                 <button
                   type="submit"
                   disabled={sendingReply}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0B162C] text-white text-xs font-semibold hover:bg-[#17284a] disabled:opacity-60 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-white text-xs font-semibold disabled:opacity-60 cursor-pointer"
+                  style={{ backgroundColor: "var(--bg-dark)" }}
                 >
-                  <Send className="w-3.5 h-3.5 text-[#C59B43]" />
+                  <Send className="w-3.5 h-3.5" style={{ color: "var(--accent)" }} />
                   {sendingReply ? "Sending..." : "Send Email Reply"}
                 </button>
               </div>

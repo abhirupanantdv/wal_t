@@ -1,0 +1,17 @@
+[
+ {
+  "docstatus": 0,
+  "doctype": "Role Profile",
+  "modified": "2026-12-29 18:02:52.047023",
+  "name": "Dropper Advocate Workbench Profile",
+  "role_profile": "Dropper Advocate Workbench Profile",
+  "roles": [
+   {
+    "role": "Law Portal User"
+   },
+   {
+    "role": "Law Firm Advocate"
+   }
+  ]
+ }
+]

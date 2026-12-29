@@ -58,7 +58,7 @@ export default function TrackConsultationPage() {
       );
       setResult((prev) => ({ ...prev, thread: res.thread }));
       setReplyText("");
-      setReplyNotice(`Reply recorded (${res.email_delivery}).`);
+      setReplyNotice(`Reply sent (${res.email_delivery}).`);
     } catch (err) {
       setError(err.message || "Failed to send reply.");
     } finally {
@@ -73,49 +73,51 @@ export default function TrackConsultationPage() {
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
       <div>
-        <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#9A7426]">
-          Guest Consultation Tracker
+        <span className="text-xs font-semibold uppercase tracking-[0.2em]" style={{ color: "var(--accent-muted)" }}>
+          Consultation Tracker &amp; Correspondence
         </span>
-        <h1 className="mt-2 text-3xl font-bold text-[#0B162C]">
-          Track Consultation &amp; Email Conversation
+        <h1 className="mt-2 text-3xl font-bold" style={{ color: "var(--bg-dark)" }}>
+          Track Consultation &amp; Email Thread
         </h1>
-        <p className="mt-2 text-sm text-slate-600">
-          Booked without logging in? Enter your Reference ID and Email Address to check confirmation status, connection link, and reply via the firm&apos;s system email thread.
+        <p className="mt-2 text-sm" style={{ color: "var(--text-muted)" }}>
+          Enter your Reference ID and Email Address to check confirmation status, connection link, and reply directly to our counsel email thread.
         </p>
       </div>
 
       <form
         onSubmit={handleLookup}
-        className="bg-white border border-stone-200 rounded-2xl p-6 grid grid-cols-1 sm:grid-cols-3 gap-4 items-end shadow-xs"
+        className="border rounded-2xl p-6 grid grid-cols-1 sm:grid-cols-3 gap-4 items-end shadow-xs"
+        style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border-color)" }}
       >
         <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1.5">Reference Code *</label>
+          <label className="block text-xs font-semibold mb-1.5">Reference Code *</label>
           <input
             type="text"
             required
             value={refCode}
             onChange={(e) => setRefCode(e.target.value)}
             placeholder="DRP-CON-2026-00001"
-            className="w-full rounded-lg border border-stone-300 px-3.5 py-2.5 text-sm font-mono focus:outline-none focus:border-[#0B162C]"
+            className="w-full rounded-lg border border-stone-300 px-3.5 py-2.5 text-sm font-mono focus:outline-none"
           />
         </div>
         <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1.5">Email Address *</label>
+          <label className="block text-xs font-semibold mb-1.5">Email Address *</label>
           <input
             type="email"
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="client@example.in"
-            className="w-full rounded-lg border border-stone-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#0B162C]"
+            className="w-full rounded-lg border border-stone-300 px-3.5 py-2.5 text-sm focus:outline-none"
           />
         </div>
         <button
           type="submit"
           disabled={loading}
-          className="inline-flex items-center justify-center gap-2 py-2.5 px-5 rounded-lg bg-[#0B162C] text-white font-semibold text-sm hover:bg-[#17284a] disabled:opacity-60 cursor-pointer"
+          className="inline-flex items-center justify-center gap-2 py-2.5 px-5 rounded-lg text-white font-semibold text-sm disabled:opacity-60 cursor-pointer"
+          style={{ backgroundColor: "var(--bg-dark)" }}
         >
-          <Search className="w-4 h-4 text-[#C59B43]" />
+          <Search className="w-4 h-4" style={{ color: "var(--accent)" }} />
           {loading ? "Looking up..." : "View Consultation"}
         </button>
       </form>
@@ -129,59 +131,65 @@ export default function TrackConsultationPage() {
 
       {c && (
         <div className="space-y-6">
-          <div className="bg-white border border-stone-200 rounded-2xl p-6 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-100 pb-4">
+          <div className="border rounded-2xl p-6 space-y-4" style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border-color)" }}>
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-4" style={{ borderColor: "var(--border-color)" }}>
               <div>
                 <div className="font-mono text-xs text-slate-500">{c.name}</div>
-                <h2 className="text-xl font-bold text-[#0B162C]">{c.matter_title}</h2>
+                <h2 className="text-xl font-bold" style={{ color: "var(--bg-dark)" }}>{c.matter_title}</h2>
               </div>
-              <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[#0B162C] text-[#C59B43]">
+              <span
+                className="px-3 py-1 rounded-full text-xs font-semibold"
+                style={{ backgroundColor: "var(--bg-dark)", color: "var(--accent)" }}
+              >
                 {c.status}
               </span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
               <div className="flex items-start gap-2.5">
-                <Calendar className="w-4 h-4 text-[#9A7426] mt-0.5" />
+                <Calendar className="w-4 h-4 mt-0.5" style={{ color: "var(--accent-muted)" }} />
                 <div>
                   <div className="text-xs text-slate-500">Confirmed / Requested Slot</div>
-                  <div className="font-semibold text-[#0B162C]">
+                  <div className="font-semibold" style={{ color: "var(--bg-dark)" }}>
                     {c.confirmed_date || c.preferred_date} ({c.confirmed_slot || c.preferred_slot})
                   </div>
                 </div>
               </div>
               <div className="flex items-start gap-2.5">
-                <UserCheck className="w-4 h-4 text-[#9A7426] mt-0.5" />
+                <UserCheck className="w-4 h-4 mt-0.5" style={{ color: "var(--accent-muted)" }} />
                 <div>
                   <div className="text-xs text-slate-500">Assigned Counsel</div>
-                  <div className="font-semibold text-[#0B162C]">
+                  <div className="font-semibold" style={{ color: "var(--bg-dark)" }}>
                     {c.assigned_advocate_name || "Awaiting partner assignment"}
                   </div>
                 </div>
               </div>
-              <div className="sm:col-span-2 flex items-start gap-2.5 bg-[#FAF8F4] p-3.5 rounded-xl border border-stone-200">
-                <Video className="w-4 h-4 text-[#9A7426] mt-0.5 shrink-0" />
+              <div
+                className="sm:col-span-2 flex items-start gap-2.5 p-3.5 rounded-xl border"
+                style={{ backgroundColor: "var(--bg-primary)", borderColor: "var(--border-color)" }}
+              >
+                <Video className="w-4 h-4 mt-0.5 shrink-0" style={{ color: "var(--accent-muted)" }} />
                 <div>
                   <div className="text-xs text-slate-500">Connection / Chamber Details</div>
-                  <div className="font-semibold text-[#0B162C]">
-                    {c.meeting_link || "Connection link / chamber details will appear here once accepted by an advocate."}
+                  <div className="font-semibold" style={{ color: "var(--bg-dark)" }}>
+                    {c.meeting_link || "Connection link or chamber address will appear here once accepted by counsel."}
                   </div>
                   {c.client_remarks && (
-                    <div className="text-xs text-slate-600 mt-1">Remarks: {c.client_remarks}</div>
+                    <div className="text-xs mt-1" style={{ color: "var(--text-muted)" }}>Remarks: {c.client_remarks}</div>
                   )}
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="bg-white border border-stone-200 rounded-2xl p-6 space-y-4">
-            <div className="flex items-center justify-between border-b border-stone-100 pb-3">
-              <div className="flex items-center gap-2 font-bold text-[#0B162C]">
-                <Mail className="w-4 h-4 text-[#9A7426]" />
+          <div className="border rounded-2xl p-6 space-y-4" style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border-color)" }}>
+            <div className="flex items-center justify-between border-b pb-3" style={{ borderColor: "var(--border-color)" }}>
+              <div className="flex items-center gap-2 font-bold" style={{ color: "var(--bg-dark)" }}>
+                <Mail className="w-4 h-4" style={{ color: "var(--accent-muted)" }} />
                 Email Conversation Thread
               </div>
               <span className="text-[11px] text-slate-500">
-                System Email: {emailSetup?.sender_email || "Logged in ERPNext Communication"}
+                System Email: {emailSetup?.sender_email || "Chambers Correspondence"}
               </span>
             </div>
 
@@ -195,16 +203,21 @@ export default function TrackConsultationPage() {
                     className={`p-4 rounded-xl border text-xs ${
                       msg.sent_or_received === "Received"
                         ? "bg-stone-50 border-stone-200 ml-6"
-                        : "bg-[#FAF8F4] border-[#C59B43]/30 mr-6"
+                        : "mr-6"
                     }`}
+                    style={
+                      msg.sent_or_received !== "Received"
+                        ? { backgroundColor: "var(--bg-primary)", borderColor: "var(--border-color)" }
+                        : undefined
+                    }
                   >
                     <div className="flex items-center justify-between gap-2 mb-1.5 text-[11px] text-slate-500">
-                      <span className="font-semibold text-[#0B162C]">
+                      <span className="font-semibold" style={{ color: "var(--bg-dark)" }}>
                         {msg.sender_full_name || msg.sender} ({msg.sent_or_received})
                       </span>
                       <span>{String(msg.creation).slice(0, 16)}</span>
                     </div>
-                    {msg.subject && <div className="font-semibold text-[#0B162C] mb-1">{msg.subject}</div>}
+                    {msg.subject && <div className="font-semibold mb-1" style={{ color: "var(--bg-dark)" }}>{msg.subject}</div>}
                     <div
                       className="text-slate-700 prose prose-xs max-w-none"
                       dangerouslySetInnerHTML={{ __html: msg.content }}
@@ -220,21 +233,22 @@ export default function TrackConsultationPage() {
               </div>
             )}
 
-            <form onSubmit={handleReply} className="pt-2 border-t border-stone-100 space-y-2.5">
+            <form onSubmit={handleReply} className="pt-2 border-t space-y-2.5" style={{ borderColor: "var(--border-color)" }}>
               <textarea
                 rows={3}
                 required
                 value={replyText}
                 onChange={(e) => setReplyText(e.target.value)}
                 placeholder="Write a reply regarding your consultation date, documents, or questions..."
-                className="w-full rounded-lg border border-stone-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#0B162C]"
+                className="w-full rounded-lg border border-stone-300 px-3.5 py-2.5 text-sm focus:outline-none"
               />
               <button
                 type="submit"
                 disabled={sending}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#0B162C] text-white text-sm font-semibold hover:bg-[#17284a] disabled:opacity-60 cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-white text-sm font-semibold disabled:opacity-60 cursor-pointer"
+                style={{ backgroundColor: "var(--bg-dark)" }}
               >
-                <Send className="w-4 h-4 text-[#C59B43]" />
+                <Send className="w-4 h-4" style={{ color: "var(--accent)" }} />
                 {sending ? "Sending Reply..." : "Send Reply"}
               </button>
             </form>

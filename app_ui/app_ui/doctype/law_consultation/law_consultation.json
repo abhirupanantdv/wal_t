@@ -36,7 +36,8 @@
   "column_break_workflow",
   "meeting_link",
   "client_remarks",
-  "advocate_notes"
+  "advocate_notes",
+  "chamber_branch"
  ],
  "fields": [
   {
@@ -229,6 +230,12 @@
    "fieldname": "advocate_notes",
    "fieldtype": "Text",
    "label": "Internal Advocate Notes"
+  },
+  {
+   "fieldname": "chamber_branch",
+   "fieldtype": "Link",
+   "label": "Chamber Branch (Warehouse)",
+   "options": "Warehouse"
   }
  ],
  "index_web_pages_for_search": 0,
@@ -263,19 +270,6 @@
    "role": "Law Firm Advocate",
    "share": 1,
    "write": 1
-  },
-  {
-   "create": 1,
-   "delete": 0,
-   "email": 1,
-   "export": 0,
-   "print": 1,
-   "read": 1,
-   "report": 0,
-   "role": "Law Portal User",
-   "share": 0,
-   "write": 0,
-   "if_owner": 1
   }
  ],
  "sort_field": "creation",

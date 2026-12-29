@@ -298,3 +298,12 @@ website_route_rules = [
     {"from_route": "/portal", "to_route": "app_ui"},
     {"from_route": "/portal/<path:subpath>", "to_route": "app_ui"},
 ]
+
+
+fixtures = [
+    {"dt": "Role", "filters": [["name", "in", ["Law Portal User", "Law Firm Advocate"]]]},
+    {"dt": "Role Profile", "filters": [["name", "in", ["Dropper Advocate Workbench Profile"]]]},
+    {"dt": "Custom Field", "filters": [["module", "=", "App Ui"]]},
+    {"dt": "Law Practice Area"},
+    {"dt": "Law Portal Settings"},
+]

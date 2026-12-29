@@ -1,0 +1,19 @@
+[
+ {
+  "active_theme": "Sovereign Navy & Gold",
+  "available_time_slots": "10:30 AM IST\n12:00 PM IST\n03:00 PM IST\n04:30 PM IST\n06:00 PM IST",
+  "bci_disclaimer_points": "Under the rules of the Bar Council of India, advocates and law firms are prohibited from soliciting work or advertising.\nBy clicking 'I Agree & Proceed', the visitor acknowledges that there has been no advertisement, personal communication, solicitation, invitation, or inducement of any sort whatsoever from the firm or its members.\nThe visitor wishes to gain more information about the firm, its practice areas, and its advocates solely for their own information and use.\nInformation provided on this website does not constitute legal advice and does not create an attorney-client relationship.",
+  "bci_disclaimer_title": "Bar Council of India — Disclaimer & Confirmation",
+  "company": "Dropper",
+  "docstatus": 0,
+  "doctype": "Law Portal Settings",
+  "enable_guest_disclaimer": 1,
+  "firm_tagline": "Strategic Indian Legal Counsel Across Corporate, Litigation & Regulatory Mandates",
+  "hero_badge": "Indian Corporate, Litigation & Regulatory Practice",
+  "hero_headline": "Principled Counsel for Complex Indian Law & Commerce.",
+  "hero_subheadline": "Advising promoters, multinational enterprises, startups, and individuals across Corporate M&A, Supreme Court & High Court Litigation, IBC Insolvency, IPR, and GST/Taxation—with direct consultation scheduling and transparent chamber coordination.",
+  "modified": "2026-12-29 18:16:13.808262",
+  "name": "Law Portal Settings",
+  "slot_duration_label": "45-60 mins"
+ }
+]

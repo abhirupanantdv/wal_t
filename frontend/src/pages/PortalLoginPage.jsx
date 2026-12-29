@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { ShieldCheck, Lock, AlertCircle, Scale } from "lucide-react";
 import { api } from "../api";
 
-export default function PortalLoginPage({ session, onSessionChange }) {
+export default function PortalLoginPage({ firmData, session, onSessionChange }) {
   const [usr, setUsr] = useState("");
   const [pwd, setPwd] = useState("");
   const [loading, setLoading] = useState(false);
@@ -33,15 +33,22 @@ export default function PortalLoginPage({ session, onSessionChange }) {
 
   return (
     <div className="min-h-[75vh] flex items-center justify-center px-4 py-14">
-      <div className="w-full max-w-md bg-white border border-stone-200 rounded-2xl p-8 shadow-sm">
+      <div
+        className="w-full max-w-md border rounded-2xl p-8 shadow-sm"
+        style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border-color)" }}
+      >
         <div className="text-center">
-          <div className="w-12 h-12 rounded-xl bg-[#0B162C] text-[#C59B43] flex items-center justify-center mx-auto">
+          <div
+            className="w-12 h-12 rounded-xl flex items-center justify-center mx-auto"
+            style={{ backgroundColor: "var(--bg-dark)", color: "var(--accent)" }}
+          >
             <Scale className="w-6 h-6" />
           </div>
-          <h1 className="mt-4 text-2xl font-bold text-[#0B162C]">Dropper Legal Portal</h1>
-          <p className="mt-1.5 text-xs text-slate-600">
-            Role-gated ERPNext session sign-in. Requires the{" "}
-            <span className="font-semibold text-[#0B162C]">Law Portal User</span> role.
+          <h1 className="mt-4 text-2xl font-bold" style={{ color: "var(--bg-dark)" }}>
+            {firmData?.firm?.name || "Dropper"} Counsel Workbench
+          </h1>
+          <p className="mt-1.5 text-xs" style={{ color: "var(--text-muted)" }}>
+            Restricted to authorized firm advocates and partners. Clients do not require login to book or track consultations.
           </p>
         </div>
 
@@ -49,8 +56,7 @@ export default function PortalLoginPage({ session, onSessionChange }) {
           <div className="mt-5 flex items-start gap-2.5 p-3.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-xs">
             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
             <span>
-              You are signed in as <strong>{session.user}</strong>, which lacks the{" "}
-              <strong>Law Portal User</strong> role. Sign in with an authorized account.
+              Signed-in account <strong>{session.user}</strong> is not authorized for Counsel Workbench access.
             </span>
           </div>
         )}
@@ -64,68 +70,45 @@ export default function PortalLoginPage({ session, onSessionChange }) {
 
         <form onSubmit={handleLogin} className="mt-6 space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-              Email or Username
-            </label>
+            <label className="block text-xs font-semibold mb-1.5">Counsel Email or Username</label>
             <input
               type="text"
               required
+              autoComplete="username"
               value={usr}
               onChange={(e) => setUsr(e.target.value)}
-              placeholder="advocate@dropper.in or client@dropper.in"
-              className="w-full rounded-lg border border-stone-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#0B162C]"
+              placeholder="counsel@dropper.in"
+              className="w-full rounded-lg border border-stone-300 px-3.5 py-2.5 text-sm focus:outline-none"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1.5">Password</label>
+            <label className="block text-xs font-semibold mb-1.5">Password</label>
             <input
               type="password"
               required
+              autoComplete="current-password"
               value={pwd}
               onChange={(e) => setPwd(e.target.value)}
               placeholder="••••••••"
-              className="w-full rounded-lg border border-stone-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#0B162C]"
+              className="w-full rounded-lg border border-stone-300 px-3.5 py-2.5 text-sm focus:outline-none"
             />
           </div>
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3 rounded-lg bg-[#0B162C] text-white font-semibold text-sm hover:bg-[#17284a] disabled:opacity-60 flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full py-3 rounded-lg text-white font-semibold text-sm disabled:opacity-60 flex items-center justify-center gap-2 cursor-pointer"
+            style={{ backgroundColor: "var(--bg-dark)" }}
           >
-            <Lock className="w-4 h-4 text-[#C59B43]" />
-            {loading ? "Verifying Session & Role..." : "Sign In to Portal"}
+            <Lock className="w-4 h-4" style={{ color: "var(--accent)" }} />
+            {loading ? "Verifying Credentials..." : "Sign In to Workbench"}
           </button>
         </form>
 
-        <div className="mt-6 pt-5 border-t border-stone-100">
-          <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-2.5">
-            <ShieldCheck className="w-3.5 h-3.5 text-[#9A7426]" />
-            Demo Portal Accounts
-          </div>
-          <div className="grid grid-cols-2 gap-2 text-xs">
-            <button
-              type="button"
-              onClick={() => {
-                setUsr("advocate@dropper.in");
-                setPwd("Dropper@Adv2026!");
-              }}
-              className="p-2.5 rounded-lg border border-stone-200 hover:border-[#C59B43] text-left bg-[#FAF8F4] cursor-pointer"
-            >
-              <div className="font-semibold text-[#0B162C]">Advocate</div>
-              <div className="text-[11px] text-slate-500 truncate">advocate@dropper.in</div>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setUsr("client@dropper.in");
-                setPwd("Dropper@Cli2026!");
-              }}
-              className="p-2.5 rounded-lg border border-stone-200 hover:border-[#C59B43] text-left bg-[#FAF8F4] cursor-pointer"
-            >
-              <div className="font-semibold text-[#0B162C]">Client</div>
-              <div className="text-[11px] text-slate-500 truncate">client@dropper.in</div>
-            </button>
-          </div>
+        <div className="mt-6 pt-4 border-t text-center text-[11px]" style={{ borderColor: "var(--border-color)", color: "var(--text-muted)" }}>
+          <span className="inline-flex items-center gap-1.5">
+            <ShieldCheck className="w-3.5 h-3.5" style={{ color: "var(--accent-muted)" }} />
+            Protected by Role-Based Access Control
+          </span>
         </div>
       </div>
     </div>

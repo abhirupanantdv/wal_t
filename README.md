@@ -1,84 +1,91 @@
-# Dropper — Indian Law Firm Guest Website & Role-Gated React Portal (`app_ui`)
+# Project Handover — `app_ui` (Dropper Indian Law Firm Portal & Website)
 
-A Frappe v16 / ERPNext v16 application (`app_ui`) with a React + Vite + Tailwind CSS v4 frontend built for **Dropper** (India, `INR`, Indian Fiscal Year April–March).
-
-It combines:
-1. **Bar Council of India (BCI Rule 36)–aware Guest Website (`/`, `/practice-areas`, `/about`, `/book`)** inspired by full-service Indian law firms across Corporate/M&A, Litigation & Arbitration, Banking/IBC, IPR & TMT, GST/Taxation, Real Estate/RERA, Employment/ESOPs, and Competition/White-Collar.
-2. **Guest & Client Consultation Booking (`/book`)** backed by ERPNext `Law Consultation` and `Law Practice Area` DocTypes.
-3. **Role-Gated React Portal (`/portal-login` → `/portal`)** connected to Frappe's native cookie session + CSRF authentication:
-   - **`Law Portal User` role** is mandatory to log into `/portal-login`. Users without this role are denied portal access.
-   - **`Law Firm Advocate` role** unlocks the **Advocate Workbench**, allowing partners/advocates to view all bookings, **Accept**, **Reschedule**, **Assign Counsel**, share **Chamber Address / Meeting Links**, add **Client Remarks** & **Private Advocate Notes**, **Complete**, or **Decline** consultations.
-   - **Clients** (users with `Law Portal User` only) see their own consultations, confirmed dates/slots, assigned counsel, meeting links, and can cancel active requests.
+**Repository**: `https://github.com/abhirupanantdv/wal_t.git` (branch `main`)
+**Site**: `erp.local` (accessible via `http://192.168.88.189/` or `http://erp.local/`)
+**Stack**: Frappe v16 + ERPNext v16 backend (`Python 3.14`, `MariaDB 10.11`, `Redis`, `Supervisor`, `Nginx`) • React 18 + Vite 6 + Tailwind CSS v4 SPA
 
 ---
 
-## ERPNext Company & Fiscal Configuration
-- **Company**: `Dropper` (`DRP`)
-- **Country / Currency**: `India` / `INR` (`India - Chart of Accounts`)
-- **Fiscal Year**: `2026-2027` (`2026-04-01` to `2027-03-31`)
+## 1. Key Implemented Changes (Chronological)
+
+1. **Server & ERPNext v16 Setup**:
+   - Installed Frappe v16 & ERPNext v16 in `~/frappe-bench` (Python 3.14 via `uv`, Node.js 24, MariaDB `utf8mb4`, Redis, Supervisor, Nginx).
+   - Configured single-site production routing (`dns_multitenant off`, default Nginx site removed) so `http://192.168.88.189/` and `http://erp.local/` both work seamlessly.
+   - Completed Setup Wizard for Company **`Dropper`** (`DRP`), Country **`India`**, Currency **`INR`**, **`India - Chart of Accounts`**, Fiscal Year **`2026-2027`** (`2026-04-01` to `2027-03-31`).
+
+2. **Custom Frappe App (`app_ui`) & DocTypes**:
+   - **`Law Practice Area`**: Stores Indian legal practice verticals, statutes/forums, session duration, and consultation fee in `INR` (8 seeded areas).
+   - **`Law Consultation`**: Stores guest consultation bookings (`DRP-CON-{YYYY}-{#####}`), preferred/confirmed IST slots, chamber branch (`Link -> Warehouse`), mode, jurisdiction, assigned advocate, connection link (`meeting_link`), remarks, and internal advocate notes.
+   - **`Law Portal Settings` (Single DocType)**: Desk-controlled configuration for:
+     - Linked `Company` (`Dropper`)
+     - Website & Portal Theme (`active_theme`) with **5 built-in themes**:
+       1. `Sovereign Navy & Gold`
+       2. `Judicial Emerald & Parchment`
+       3. `Supreme Charcoal & Crimson`
+       4. `Royal Indigo & Silver`
+       5. `Heritage Teak & Ivory`
+     - Homepage hero badge, headline, subheadline, and tagline
+     - Guest BCI Rule 36 Disclaimer Gate toggle (`enable_guest_disclaimer`), title, and clauses
+     - Configurable available IST time slots
+
+3. **ERPNext-Driven Data (`Company` & `Warehouse` Branches)**:
+   - Firm name, subtitle, email, phone, website, and description are fetched dynamically from the **`Company`** DocType (`Dropper`).
+   - Firm Chambers / Branch Offices are stored as **`Warehouse`** records (`custom_is_chamber_branch = 1`) under `Chambers - DRP`:
+     - `New Delhi Chambers - DRP`
+     - `Mumbai BKC Chambers - DRP`
+     - `Bengaluru Chambers - DRP`
+   - Custom fields created under module `App Ui`:
+     - `Company.custom_firm_subtitle`
+     - `Warehouse.custom_is_chamber_branch`, `Warehouse.custom_chamber_timings`, `Warehouse.custom_managing_partner`
+
+4. **Roles, Role Profiles & Fixtures**:
+   - **Roles**: `Law Portal User`, `Law Firm Advocate`
+   - **Role Profile**: `Dropper Advocate Workbench Profile` (`Law Portal User` + `Law Firm Advocate`)
+   - **Fixtures (`app_ui/fixtures/`)**: Exported `Role`, `Role Profile`, `Custom Field`, `Law Practice Area`, and `Law Portal Settings` via `hooks.py` (`bench --site erp.local export-fixtures --app app_ui`).
+
+5. **Guest-Only Client Experience & Advocate-Only Portal**:
+   - **No Client Login**: Clients/customers never log in. Legacy client portal profile/user was disabled and removed.
+   - **Guest BCI Disclaimer Gate**: Unauthenticated visitors see a blocking Bar Council of India Rule 36 disclaimer modal ("I Agree & Proceed") before accessing the UI; logged-in advocates skip it automatically.
+   - **Zero ERPNext Branding in Portal/Website**: Removed all ERPNext references, links, and hardcoded demo credentials from the React UI and client emails.
+   - **Live IST Slot Availability**: `/book` queries `app_ui.api.get_slot_availability` per date, shows `Available` vs `Booked` slots, and prevents double-booking.
+   - **Email Conversation & Acceptance Flow**:
+     - Guest booking (`/book`), guest tracker/replies (`/track` using Reference ID + Email), and Advocate Workbench actions (`Accept & Email`, `Reschedule`, `Complete`, `Decline`, `Email Thread`) use ERPNext's configured system `Email Account` (`Communication` + `frappe.sendmail`) with sanitized HTML.
 
 ---
 
-## Portal Roles & Demo Credentials
+## 2. Access & Credentials Reference
 
-| Role | Access Level |
-| :--- | :--- |
-| `Law Portal User` | Required to authenticate into `/portal-login` and access `/portal` (Client view). |
-| `Law Firm Advocate` | Unlocks the Advocate Workbench to review, accept, reschedule, assign, complete, or decline all consultations. |
+| Surface | URL | Notes |
+| :--- | :--- | :--- |
+| Public Law Firm Website | `http://192.168.88.189/` | Guest BCI disclaimer gate shown to unauthenticated visitors |
+| Practice Areas | `http://192.168.88.189/practice-areas` | Category-filtered Indian practice groups |
+| Chambers & About | `http://192.168.88.189/about` | Driven by `Company` + `Warehouse` chambers |
+| Book Consultation | `http://192.168.88.189/book` | Direct booking without login + live IST slots |
+| Track & Reply | `http://192.168.88.189/track` | Lookup & reply via Reference Code + Email |
+| Counsel Workbench Login | `http://192.168.88.189/portal-login` | Advocates only (`Dropper Advocate Workbench Profile`) |
+| Counsel Workbench | `http://192.168.88.189/portal` | Accept/reschedule/email clients with connection link |
+| Admin Desk | `http://192.168.88.189/app` | `Administrator` / `admin` (`Law Portal Settings`, `Company`, `Warehouse`, `Email Account`) |
 
-### Pre-seeded Test Accounts
-- **Advocate**: `advocate@dropper.in` / `Dropper@Adv2026!` (Roles: `Law Portal User`, `Law Firm Advocate`)
-- **Client**: `client@dropper.in` / `Dropper@Cli2026!` (Role: `Law Portal User`)
-- **ERPNext Desk Admin**: `Administrator` / `admin` (`/app`)
-
-### Granting Portal Access to Additional Users
-1. Open ERPNext Desk (`/app/user`).
-2. Open the User record and assign **`Law Portal User`** (for client portal access) and optionally **`Law Firm Advocate`** (for advocate/partner workbench access).
-
----
-
-## Project Structure
-
-```text
-app_ui/
-├── app_ui/
-│   ├── api.py                        # Whitelisted session, booking & workflow APIs
-│   ├── setup.py                      # Roles, Indian practice areas & demo seeders
-│   ├── hooks.py                      # after_install, after_migrate, website_route_rules
-│   ├── public/spa/                   # Built Vite React bundle (/assets/app_ui/spa/)
-│   ├── www/app_ui.html & app_ui.py   # Jinja entry injecting frappe.session.csrf_token
-│   └── app_ui/doctype/
-│       ├── law_practice_area/        # Practice verticals & INR consultation fees
-│       └── law_consultation/         # Consultation intake & advocate workflow
-└── frontend/                         # React + Vite + Tailwind v4 source
-    ├── src/pages/                    # Home, PracticeAreas, About, Book, PortalLogin, PortalDashboard
-    ├── vite.config.js
-    └── sync-www.mjs                  # Copies built index.html -> www/app_ui.html with CSRF token
-```
+### Counsel Account
+- **Advocate**: `advocate@dropper.in` / `Dropper@Adv2026!` (`Dropper Advocate Workbench Profile`)
 
 ---
 
-## Development & Deployment Commands
+## 3. Operations & Maintenance Commands
 
-### Rebuild the React Frontend
-```bash
-cd ~/frappe-bench/apps/app_ui/frontend
-yarn install
-yarn build
-```
-
-### Sync DocTypes & Restart Production Services
-```bash
-cd ~/frappe-bench
-bench --site erp.local migrate
-bench --site erp.local clear-cache
-bench --site erp.local clear-website-cache
-sudo supervisorctl restart frappe-bench-web: frappe-bench-workers:
-```
-
-### Push to GitHub (`wal_t`)
-```bash
-cd ~/frappe-bench/apps/app_ui
-git remote -v   # origin -> https://github.com/abhirupanantdv/wal_t.git
-git push -u origin main
-```
+- **Change Theme / Hero / BCI Disclaimer / Slots**: Open `Law Portal Settings` in Admin Desk (`/app/law-portal-settings`), pick a theme, save — updates apply immediately on refresh.
+- **Add / Edit Chambers**: Create or edit a `Warehouse` under `Company: Dropper` with `Is Law Chamber Branch` checked.
+- **Enable External Email Delivery**: Configure an active default outgoing & incoming `Email Account` in `/app/email-account`.
+- **Rebuild Frontend**:
+  ```bash
+  cd ~/frappe-bench/apps/app_ui/frontend
+  yarn install && yarn build
+  ```
+- **Sync & Export Fixtures**:
+  ```bash
+  cd ~/frappe-bench
+  bench --site erp.local migrate
+  bench --site erp.local export-fixtures --app app_ui
+  bench --site erp.local clear-cache && bench --site erp.local clear-website-cache
+  sudo supervisorctl restart frappe-bench-web: frappe-bench-workers:
+  ```

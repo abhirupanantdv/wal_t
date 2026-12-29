@@ -1,0 +1,147 @@
+{
+ "actions": [],
+ "creation": "2026-12-29 18:15:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "company",
+  "active_theme",
+  "column_break_brand",
+  "firm_tagline",
+  "slot_duration_label",
+  "section_hero",
+  "hero_badge",
+  "hero_headline",
+  "hero_subheadline",
+  "section_disclaimer",
+  "enable_guest_disclaimer",
+  "bci_disclaimer_title",
+  "bci_disclaimer_points",
+  "section_slots",
+  "available_time_slots"
+ ],
+ "fields": [
+  {
+   "default": "Dropper",
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Firm Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "default": "Sovereign Navy & Gold",
+   "fieldname": "active_theme",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Website & Portal Theme",
+   "options": "Sovereign Navy & Gold\nJudicial Emerald & Parchment\nSupreme Charcoal & Crimson\nRoyal Indigo & Silver\nHeritage Teak & Ivory",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_brand",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Strategic Indian Legal Counsel Across Corporate, Litigation & Regulatory Mandates",
+   "fieldname": "firm_tagline",
+   "fieldtype": "Data",
+   "label": "Firm Tagline"
+  },
+  {
+   "default": "45-60 mins",
+   "fieldname": "slot_duration_label",
+   "fieldtype": "Data",
+   "label": "Default Session Duration Label"
+  },
+  {
+   "fieldname": "section_hero",
+   "fieldtype": "Section Break",
+   "label": "Homepage Hero Content"
+  },
+  {
+   "default": "Indian Corporate, Litigation & Regulatory Practice",
+   "fieldname": "hero_badge",
+   "fieldtype": "Data",
+   "label": "Hero Badge"
+  },
+  {
+   "default": "Principled Counsel for Complex Indian Law & Commerce.",
+   "fieldname": "hero_headline",
+   "fieldtype": "Data",
+   "label": "Hero Headline"
+  },
+  {
+   "default": "Advising promoters, multinational enterprises, startups, and individuals across Corporate M&A, Supreme Court & High Court Litigation, IBC Insolvency, IPR, and GST/Taxation—with direct consultation scheduling and transparent chamber coordination.",
+   "fieldname": "hero_subheadline",
+   "fieldtype": "Small Text",
+   "label": "Hero Subheadline"
+  },
+  {
+   "fieldname": "section_disclaimer",
+   "fieldtype": "Section Break",
+   "label": "Bar Council of India Guest Disclaimer Gate"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_guest_disclaimer",
+   "fieldtype": "Check",
+   "label": "Require Disclaimer Acknowledgement for Guest Visitors"
+  },
+  {
+   "default": "Bar Council of India — Disclaimer & Confirmation",
+   "fieldname": "bci_disclaimer_title",
+   "fieldtype": "Data",
+   "label": "Disclaimer Title"
+  },
+  {
+   "default": "Under the rules of the Bar Council of India, advocates and law firms are prohibited from soliciting work or advertising.\nBy clicking 'I Agree & Proceed', the visitor acknowledges that there has been no advertisement, personal communication, solicitation, invitation, or inducement of any sort whatsoever from the firm or its members.\nThe visitor wishes to gain more information about the firm, its practice areas, and its advocates solely for their own information and use.\nInformation provided on this website does not constitute legal advice and does not create an attorney-client relationship.",
+   "fieldname": "bci_disclaimer_points",
+   "fieldtype": "Text",
+   "label": "Disclaimer Clauses (One per line)"
+  },
+  {
+   "fieldname": "section_slots",
+   "fieldtype": "Section Break",
+   "label": "Consultation Time Slots"
+  },
+  {
+   "default": "10:30 AM IST\n12:00 PM IST\n03:00 PM IST\n04:30 PM IST\n06:00 PM IST",
+   "fieldname": "available_time_slots",
+   "fieldtype": "Small Text",
+   "label": "Available IST Slots (One per line)"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-12-29 18:15:00.000000",
+ "modified_by": "Administrator",
+ "module": "App Ui",
+ "name": "Law Portal Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "Law Firm Advocate",
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}
