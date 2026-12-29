@@ -67,7 +67,7 @@ export default function AboutPage({ firmData }) {
           <ShieldCheck className="w-7 h-7" style={{ color: "var(--accent)" }} />
           <h2 className="mt-4 text-xl font-bold" style={{ color: "var(--text-main)" }}>Direct Client Intake</h2>
           <p className="mt-2 text-sm leading-relaxed" style={{ color: "var(--text-muted)" }}>
-            Book consultations directly without creating an account, receive confirmation emails with connection links, and track replies via Reference Code.
+            Schedule consultations online, receive confirmation emails with connection links, and track replies via Reference Code.
           </p>
         </div>
       </section>

@@ -151,7 +151,7 @@ export default function BookConsultationPage({ firmData }) {
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
       <div className="mb-8">
         <span className="text-xs font-semibold uppercase tracking-[0.2em]" style={{ color: "var(--accent-muted)" }}>
-          Direct Client Intake • No Login Required
+          Client Consultation Intake
         </span>
         <h1 className="mt-2 text-3xl sm:text-4xl font-bold" style={{ color: "var(--bg-dark)" }}>
           Book a Legal Consultation

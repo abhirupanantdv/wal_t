@@ -48,7 +48,7 @@ export default function PortalLoginPage({ firmData, session, onSessionChange }) 
             {firmData?.firm?.name || "Dropper"} Counsel Workbench
           </h1>
           <p className="mt-1.5 text-xs" style={{ color: "var(--text-muted)" }}>
-            Restricted to authorized firm advocates and partners. Clients do not require login to book or track consultations.
+            Restricted to authorized firm advocates and partners.
           </p>
         </div>
 

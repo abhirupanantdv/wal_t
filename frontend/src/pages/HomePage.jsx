@@ -60,7 +60,7 @@ export default function HomePage({ firmData }) {
                 className="inline-flex items-center gap-2 px-6 py-3.5 rounded-lg font-semibold text-sm transition shadow-sm"
                 style={{ backgroundColor: "var(--btn-bg)", color: "var(--btn-text)" }}
               >
-                Book a Consultation (No Login)
+                Book a Consultation
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
@@ -241,8 +241,8 @@ export default function HomePage({ firmData }) {
               {
                 icon: Clock,
                 step: "01",
-                title: "Book Without Account Login",
-                desc: "Choose your practice area, chamber branch, mode, and live available IST slot directly—no registration needed.",
+                title: "Submit Consultation Request",
+                desc: "Choose your practice area, chamber branch, mode, and live available IST slot online.",
               },
               {
                 icon: Gavel,

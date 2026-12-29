@@ -232,7 +232,7 @@ export default function Layout({ children, firmData, session, onSessionChange })
               Client Services
             </h4>
             <ul className="mt-3 space-y-2 text-sm">
-              <li><Link to="/book" className="hover:underline">Book Consultation (No Login)</Link></li>
+              <li><Link to="/book" className="hover:underline">Book Consultation</Link></li>
               <li><Link to="/track" className="hover:underline">Track Status &amp; Email Replies</Link></li>
               <li><Link to="/practice-areas" className="hover:underline">Indian Practice Areas</Link></li>
               <li><Link to="/portal-login" className="hover:underline opacity-80">Counsel Workbench Sign In</Link></li>
